@@ -30,7 +30,7 @@ README=f"""# 掬月 · 栖眠床头机
 ![掬月]({'img/hero.jpg'})
 
 - [整机仿真]({URL}moon.html)：剖开、拆开、看电怎么走，也能拔电源、盖被子试一试
-- [样机焊接图]({URL}solder.html)：洞洞板正反面、九步焊接、每步量什么
+- [样机焊接图]({URL}solder.html)：洞洞板正反面、主控 26 根线怎么焊、九步焊接、每步量什么
 - [样机三维走线]({URL}wiring.html)：点一根线，看两头焊哪、剪多长
 - [焊接图打印版 PDF](files/solder.pdf) · [样机接线表](files/wires.csv) · [样机模块清单](files/modules.csv) · [正式版物料清单](files/parts.csv)
 

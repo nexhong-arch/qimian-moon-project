@@ -1,7 +1,7 @@
 """样机焊接页 + 接线表 + 模块清单。用法 proto_page.py <输出文件夹> [三维页的链接]。数据全部来自 proto.py / proto_check.json / proto_text.py"""
 import csv, json, math, sys, collections, html
 from pathlib import Path
-import proto as PR, proto_draw as DR, proto_text as TX
+import proto as PR, proto_draw as DR, proto_text as TX, proto_esp as PE
 from proto import W, FUSE, PADS
 OUT=Path(sys.argv[1]); OUT.mkdir(parents=True,exist_ok=True); LINK3D=sys.argv[2] if len(sys.argv)>2 else '样机走线-三维.html'
 CK=json.load(open('out/proto_check.json')); CUT={int(k):v for k,v in CK['cut'].items()}; E=html.escape; NAME,pin=DR.NAME,DR.pin
@@ -54,6 +54,12 @@ def step(i,s):
     if k=='fit': figs=f'<div class="two"><figure>{DR.plan(1)}<figcaption>中层板上面</figcaption></figure><figure>{DR.plan(0)}<figcaption>中层板下面，从上往下看</figcaption></figure></div>'
     ck=''.join(f'<li><span>{E(a)}</span><b>{E(b)}</b></li>' for a,b in s['ck']); wt=(f'<details open><summary>这一步的 {len(ws)} 根线</summary>{table(base)}'+(f'<h4>月亮里的 {len(moon)} 根</h4>{table(moon)}' if moon else '')+'</details>') if ws else ''
     return f'<article class="st" id="{k}"><label class="hd2"><input type="checkbox" data-s="{k}"><span class="sn">{i}</span><h3>{E(s["t"])}</h3></label><div class="g2{"" if figs else " one"}"><div class="ga"><ol>{"".join(f"<li>{d}</li>" for d in s["do"])}</ol>{f"""<p class="warn">{E(s["warn"])}</p>""" if s.get("warn") else ""}<div class="ck"><h4>量一量</h4><ul>{ck}</ul></div></div>{f"""<div class="gf">{figs}</div>""" if figs else ""}{f"""<div class="gt">{wt}</div>""" if wt else ""}</div></article>'
+def etr(n,i): w=W[i-1]; e=PE.far(i); k,p=end(e); s=DR.pin('esp.'+n).split(' ',1); return f'<tr data-w="{i}"><td class="h">{E(s[0]) if n[0] in "G35" and not n.isdigit() else n}{f" <small>{E(s[1])}</small>" if len(s)>1 and not n.isdigit() else ""}</td><td>{badge(w)}</td><td>{E(k)} <strong>{E(p)}</strong></td><td class="c">{sw(w)}</td><td class="n">{CUT[i]}</td></tr>'
+def esp():
+    X=TX.ESP; R=PE.rows(); h=(len(R)+1)//2; H='<thead><tr><th>脚</th><th>号</th><th>另一头接到</th><th>线</th><th class="n">剪多长</th></tr></thead>'
+    ck=''.join(f'<li><span>{E(a)}</span><b>{E(b)}</b></li>' for a,b in X['ck']); tab='<div class="two">'+''.join(f'<div class="tw"><table class="et">{H}<tbody>{"".join(etr(*r) for r in q)}</tbody></table></div>' for q in(R[:h],R[h:]))+'</div>'
+    return f'<h2>主控 ESP32 怎么接</h2>'+''.join(f'<p>{x}</p>' for x in X['lead'])+f'<div class="g2 eg"><div class="ga"><ol>{"".join(f"<li>{x}</li>" for x in X["do"])}</ol><p class="warn">{X["warn"]}</p><p class="nt">{X["note"]}</p></div><div class="gf"><figure>{PE.back()}<figcaption>针脚图：板子翻过来，针脚朝上</figcaption></figure><div class="inf np" aria-live="polite">{TIP0}</div></div><div class="gt"><div class="ck"><h4>没通电时量一量</h4><ul>{ck}</ul></div></div></div><div class="two sv"><figure>{PE.side_solder()}<figcaption>焊的时候，从侧面看</figcaption></figure><figure>{PE.side_fit()}<figcaption>装进碗里以后，从侧面看</figcaption></figure></div><h4>按脚排的 26 根线</h4><p class="np">从上往下数，左边一排先列完，再到右边一排，都按元件面朝自己说。<a href="{LINK3D}#m=esp">在三维图里看主控</a></p>{tab}'
+TIP0='点一个编号，看这根线从哪到哪、剪多长。'
 def icon(k):
     if k in FUSE: v=FUSE[k]; d=v['dia']; return f'<svg viewBox="-8 -8 16 22"><path d="M-2.5 {d/2-1}V13M2.5 {d/2-1}V13" stroke="#aab2bb" stroke-width=".8"/><circle r="{d/2}" fill="#e8b13a" stroke="#8f6a14" stroke-width=".4"/><text y=".4" font-size="3.4" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#3b2a00">{k}</text></svg>'
     if k=='strip': return DR.board().replace('class="bd front"','class="mini"')
@@ -63,6 +69,6 @@ rail=''.join(f'<li><b style="--c:{c}">{r}</b>{t}</li>' for r,c,t in (('A',DR.RC[
 info={w['id']:f'{w["id"]} 号线：{" ".join(end(w["a"]))} → {" ".join(end(w["b"]))}，{CN[w["col"]]}色 {w["awg"]} 号，剪 {CUT[w["id"]]} 毫米，平时 {amp(w["i"])}{" A" if w["i"]>=.005 else ""}' for w in real}
 typ,mx=CK['rep']['平时'],CK['rep']['最大（全都同时到头）']
 T=Path('../view/page/proto.html').read_text(encoding='utf-8')
-for k,v in dict(CSSD=DR.CSS,FRONT=DR.board(),OVER=DR.overview(),BACK=DR.board(True),RAIL=rail,BTAB=btab,FTAB=ftab,TPLF=DR.template(),TPLB=DR.template(True),STEPS=''.join(step(i+1,s) for i,s in enumerate(TX.STEPS)),NSTEP=str(len(TX.STEPS)),HAVE=mod(TX.HAVE,0),BUY1=mod(TX.BUY1,1),BUY2=mod(TX.BUY2,1),NH=str(len(TX.HAVE)),LATER=E(TX.LATER),SKIP=''.join(f'<li>{E(x)}</li>' for x in TX.SKIP),DIFF=''.join(f'<li>{E(x)}</li>' for x in TX.DIFF),STOCK=''.join(f'<li><i class="sw" style="background:{next(w["col"] for w in real if CN[w["col"]]==c)}"></i>{c} {g} 号<b>{L/1000:.1f} 米</b></li>' for g,c,n,L in stock),INFO=json.dumps(info,ensure_ascii=False),L3D=LINK3D,PINS=str(CK['pins']),NETS=str(CK['nets']),ITYP=f"{typ['Iin']:.1f}",WTYP=f"{typ['Iin']*15:.0f}",WMAX=f"{mx['Iin']*15:.0f}",NW=str(len(real))).items(): assert f'{{{{{k}}}}}' in T,k; T=T.replace(f'{{{{{k}}}}}',v)
+for k,v in dict(CSSD=DR.CSS+PE.CSS,ESP=esp(),TIP0=TIP0,FRONT=DR.board(),OVER=DR.overview(),BACK=DR.board(True),RAIL=rail,BTAB=btab,FTAB=ftab,TPLF=DR.template(),TPLB=DR.template(True),STEPS=''.join(step(i+1,s) for i,s in enumerate(TX.STEPS)),NSTEP=str(len(TX.STEPS)),HAVE=mod(TX.HAVE,0),BUY1=mod(TX.BUY1,1),BUY2=mod(TX.BUY2,1),NH=str(len(TX.HAVE)),LATER=E(TX.LATER),SKIP=''.join(f'<li>{E(x)}</li>' for x in TX.SKIP),DIFF=''.join(f'<li>{E(x)}</li>' for x in TX.DIFF),STOCK=''.join(f'<li><i class="sw" style="background:{next(w["col"] for w in real if CN[w["col"]]==c)}"></i>{c} {g} 号<b>{L/1000:.1f} 米</b></li>' for g,c,n,L in stock),INFO=json.dumps(info,ensure_ascii=False),L3D=LINK3D,PINS=str(CK['pins']),NETS=str(CK['nets']),ITYP=f"{typ['Iin']:.1f}",WTYP=f"{typ['Iin']*15:.0f}",WMAX=f"{mx['Iin']*15:.0f}",NW=str(len(real))).items(): assert f'{{{{{k}}}}}' in T,k; T=T.replace(f'{{{{{k}}}}}',v)
 import re; left=re.findall(r'\{\{\w+\}\}',T); assert not left,left
 (OUT/'样机焊接图.html').write_text(T,encoding='utf-8'); print('样机焊接图.html',round(len(T.encode())/1024),'KB')

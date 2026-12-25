@@ -12,6 +12,7 @@ for k in ('strip','mini','fpcb','mos','ksd'):
                 x,y=PR.hole(f'{r}{c}'); used=f'{r}{c}' in PR.USED; pr.append(['c','void',round(x,3),round(y,3),1.0,PR.BT,PR.BT+.03,None,0])
                 if not used: pr.append(['c','void',round(x,3),round(y,3),1.0,-.08,-.05,None,0])
     G['mods'][k]=dict(title=m.title,status=m.status,src=m.src,mass=m.mass,A=np.round(W[k][:3,:4],5).tolist(),rot=0,p=pr,txt=[list(t) for t in m.txt],pins={n:[*p,*d] for n,(p,d) in m.pins.items()})
+e=G['mods']['esp']; e['p']+=[list(q) for q in M['esp'].p[len(e['p']):]]; e['pins'].update({n:[*p,*d] for n,(p,d) in M['esp'].pins.items()}); assert len(e['p'])==len(M['esp'].p) and [list(q) for q in M['esp'].p[:5]]==[list(q) for q in e['p'][:5]]      # 主控：样机多了每个脚上的热缩管和 22 µF
 for k in G['mods']: G['mods'][k]['title']=DR.NAME.get(k,G['mods'][k]['title'])
 G['mods']['motr']['title']='电机（转的那半）'
 mf=MF(); L=[]

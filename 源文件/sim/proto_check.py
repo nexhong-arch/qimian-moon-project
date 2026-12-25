@@ -79,7 +79,7 @@ OUTER=('esp','foc','mic','spk','pd1','c2','pdin','ksd','oled','enc','mots')
 def cut(w):                                                                                                     # 剪多长：接到中层板以外的留 70，好让那块板能拿到碗外面焊；都在中层板上的留 25
     if w['id'] not in R: return 0
     a,b=w['a'].split('.')[0],w['b'].split('.')[0]; n=(sum(k in OUTER for k in(a,b))>0); extra=15 if w['id']>PR.NB else 70 if n else 25
-    return math.ceil((R[w['id']]['L']+extra)/5)*5
+    L=R[w['id']]['L']; c0=PR.CUT0.get(w['id'],0); return c0 if c0>=L+min(extra,50) else math.ceil((L+extra)/5)*5       # 发出去的长度只要还富余 50 就不改
 x=np.linspace(-1.27,1.27,2001); wd=np.where(np.abs(x)<.5,2.0-2*np.sqrt(np.clip(.25-x*x,0,None)),2.0); Rp=1.72e-5/.035*float(np.sum(1/wd)*(x[1]-x[0]))       # 一个孔距的铜条电阻（2 mm 宽、35 µm 厚、1 mm 孔）
 NARROW=.035*1.0/(.0254**2); Imax=lambda dT: .048*dT**.44*NARROW**.725                                           # 最窄处能过多少（IPC-2221 外层）
 LOAD=dict(esp=(.12,.40),amp=(.12,1.25),c2=(1.0,1.5),moon=(.24,1.0),foc=(.12,.6),pd1=(1.45,1.6),mosG=(.10,.40))
@@ -118,6 +118,7 @@ for nm,use,hot in(('平时',{k:v[0] for k,v in LOAD.items()},0),('最大（全�
     rep[nm]=dict(I5=Io,Iin=Iin,ends=ends,strip=[(b,a) for a,b in st[:6]],fuse=fz)
     if hot==0: assert min(ends[k] for k in('主控','功放','C2口','月亮'))>4.8
     else: assert min(ends[k] for k in('主控','功放','C2口','月亮'))>4.5
+chg=[(w['id'],PR.CUT0.get(w['id']),cut(w)) for w in W if w['id'] in R and cut(w)!=PR.CUT0.get(w['id'])]; low=min((cut(w)-R[w['id']]['L'],w['id']) for w in W if w['id'] in R and w['id']<=PR.NB and any(e.split('.')[0] in OUTER for e in(w['a'],w['b']))); print('剪线长度跟发出去的表比:',chg or '没变',f'；要拿到碗外面焊的线，最少还富余 {low[0]:.0f} 毫米（{low[1]} 号）')
 print(f'一个孔距的铜条 {Rp*1000:.2f} mΩ；最窄处升 10 °C 能过 {Imax(10):.1f} A、升 20 °C 能过 {Imax(20):.1f} A')
 HOT=.72; print('保险在 50 °C 里还能一直过:',{k:f"{v['hold']*HOT:.2f} A（要 {dict(F1=.12,F2=1.5,F3=.24)[k]}，短时 {dict(F1=.6,F2=1.5,F3=1.0)[k]}）" for k,v in FUSE.items()})
 assert FUSE['F2']['hold']*HOT>=1.5 and FUSE['F3']['hold']*HOT>=.24 and FUSE['F1']['hold']*HOT>=.12

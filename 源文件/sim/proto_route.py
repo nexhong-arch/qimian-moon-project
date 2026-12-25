@@ -28,7 +28,7 @@ a0=math.radians(110); fx,fy=math.cos(a0),math.sin(a0); u=G.X*fx+G.Y*fy; v=-G.X*f
 ax,ay,az=36.,29.5,16.; da=np.sqrt(np.clip(np.abs(G.X-ax)-9,0,None)**2+np.clip(np.abs(G.Y-ay)-3.2,0,None)**2+np.clip(np.abs(G.Z-az)-1.5,0,None)**2); G.ex+=(6*np.clip(1-da/12,0,1)).astype(np.float32)
 G.ex+=(1.2*((np.abs(G.X)<13)&(np.abs(G.Y)<13.5)&(G.Z<13.5))).astype(np.float32); G.done(); print('格子',G.n,round(time.time()-t0,1),'s')
 order=['P15','P5','MOT','AUD','ENC','MIC','RAD','LED','I2C']; res={}; fail=[]
-for w in sorted([w for w in WL if w['id']<=NB and w['note']!='板上短接'],key=lambda w:(order.index(w['g']),w['id'])):
+for w in sorted([w for w in WL if w['id']<=NB and w['note']!='板上短接'],key=lambda w:('esp.' in w['a']+w['b'],order.index(w['g']),w['id'])):       # 先走不碰主控的，主控的 26 根最后绕着它们走
     r=AWG[w['awg']][1]/2; (a,da_),(b,db_)=pw(W,w['a']),pw(W,w['b']); P=G.route(a,da_,b,db_,r)
     if P is None: fail.append((w['id'],w['a'],w['b'])); continue
     Q=smooth(G,P,r); G.stamp(Q,r); res[w['id']]=Q
