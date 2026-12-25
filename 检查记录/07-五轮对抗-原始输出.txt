@@ -1,0 +1,183 @@
+五轮红蓝对抗的原始数字。整理过的说法在页面右边的“对抗记录”里。全部是仿真，没有实测。
+n=敞着放，b=盖着被子；plain=不贴铜箔，foil=碗内壁前半圈和底盖前部贴铜箔，rfoil=降压板旁的碗壁也贴并塞导热垫，nohs=不装散热片。“前”=没加保护，“后”=加了保护。
+
+── 第1轮 结构和安全 ──
+托架 28.6 s {'N': 20, 'mm': 0.075, 'MPa': 7.1, 'peak': 10.3, 'at': [-18.2, -33.2, 20.2], 'nodes': 28583, 'info': 0} {'N': 20, 'mm': 0.005, 'MPa': 2.5} {'N': 20, 'mm': 0.015, 'MPa': 2.5} {'N': 20, 'mm': 0.171, 'MPa': 8.6}
+{"mass": {"total": 581, "plastic": 327, "cg": [-2.1, 1.0, 37.9], "tip_N": 1.85, "tip_deg": 52.7, "fric": [2.8, 4.6]}, "plug": {"v1": 1.2, "v2": 0.1, "limit": 0.45, "worst": 0.15}, "tray1": {"N": 20, "mm": 0.075, "MPa": 7.1, "peak": 10.3, "at": [-18.2, -33.2, 20.2], "nodes": 28583, "info": 0}, "tray2": {"N": 20, "mm": 0.005, "MPa": 2.5}, "tray3": {"N": 20, "mm": 0.015, "MPa": 2.5}, "inlet": {"N": 20, "mm": 0.171, "MPa": 8.6}, "pinch": {"N": 0.55, "g": 56}, "twist": {"Nm": 1.28, "pinN": 41, "bear": 3.9, "base": 4.4}, "drag": {"0.5": 0.54, "0.8": 0.14}, "spill": [{"ml": 5, "v1": 4.9, "v2": 0.0}, {"ml": 10, "v1": 9.9, "v2": 0.0}, {"ml": 15, "v1": 14.9, "v2": 0.7}, {"ml": 30, "v1": 29.9, "v2": 11.2}, {"ml": 60, "v1": 60.0, "v2": 37.9}], "hold_ml": 6.8, "sec": 28.6}
+
+── 第2轮 供电和接线 ──
+{"wire_drop": [[12.3, 18, "psb.C2OG", "c2.GND", 1.5, 0.14], [12.1, 3, "psb.C1P", "pd1.IN+", 1.56, 0.15], [12.0, 17, "psb.C2O", "c2.VBUS", 1.5, 0.14], [11.6, 4, "psb.C1G", "pd1.IN-", 1.56, 0.15], [7.5, 6, "psb.C3OG", "c3.GND", 1.0, 0.06], [7.4, 1, "pdin.V+", "psb.VIN", 3.38, 0.99]], "wire_Wm": 2.54, "kick_draft": {"min": 4.43}, "kick_final": {"min": 5.02, "rmin": 4.73}, "led_ripple": {"mVpp5": 108, "mVpp33": 0.61, "limit": 50}, "inrush": {"hard": {"v": 10.3, "i": 106.4}, "soft": {"v": 14.7, "i": 0.5}}, "short": {"no": {"I": 5.5, "t60": 6.5, "dT30": null}, "ptc": {"I": 1.1, "t60": null, "dT30": 7}}, "ffc": {"naive": [["5V", "灯-"], ["5V", "数据"], ["数据", "5V"], ["灯-", "5V"]], "ours": [["灯-", "数据"], ["数据", "灯-"]], "mA": 1.6}, "bus_ms": 12.4, "ina": {"old": 1.64, "new": 3.28, "P": 0.128}, "sec": 0.2}
+整夜监测 0.14 2.1  {'主控': 5.072, '雷达': 5.023, '功放': 5.073, 'C2 口': 5.075, '灯': 5.045, '电机': 14.961, 'C1 小板': 14.962, 'C3 口': 5.075, '15V 总线': 14.962}
+睡前：灯全亮+白噪音+转动 0.57 8.6  {'主控': 5.06, '雷达': 4.928, '功放': 5.057, 'C2 口': 5.063, '灯': 4.817, '电机': 14.806, 'C1 小板': 14.843, 'C3 口': 5.063, '15V 总线': 14.843}
+5V 全部同时顶格 2.16 32.4  {'主控': 4.995, '雷达': 4.7, '功放': 4.988, 'C2 口': 4.814, '灯': 4.661, '电机': 14.371, 'C1 小板': 14.409, 'C3 口': 4.879, '15V 总线': 14.409}
+只充 C1 20W 1.7 25.4  {'主控': 5.071, '雷达': 5.001, '功放': 5.072, 'C2 口': 5.073, '灯': 4.99, '电机': 14.536, 'C1 小板': 14.406, 'C3 口': 5.073, '15V 总线': 14.536}
+三口都插 2.42 36.3  {'主控': 5.044, '雷达': 4.954, '功放': 5.044, 'C2 口': 4.92, '灯': 4.909, '电机': 14.338, 'C1 小板': 14.206, 'C3 口': 4.984, '15V 总线': 14.338}
+三口都插 + 灯 + 转动 2.74 41.0  {'主控': 5.038, '雷达': 4.906, '功放': 5.035, 'C2 口': 4.914, '灯': 4.795, '电机': 14.214, 'C1 小板': 14.12, 'C3 口': 4.979, '15V 总线': 14.253}
+
+── 第3轮 发热场 ──
+铜箔实际能贴 mm²: {'碗内壁前半圈': 2208, '降压板旁碗壁': 1472, '底盖前部': 1665}
+n_foil_rfoil 格子 145774 自身热阻 {'pd1': 31.2, 'bk5': 35.1, 'psb': 18.8, 'pdin': 45.0, 'esp': 25.1, 'amp': 60.4, 'foc': 56.3, 'mots': 21.8, 'radar': 12.9, 'led': 8.9} 36.1 s
+n_plain 格子 145774 自身热阻 {'pd1': 42.7, 'bk5': 48.5, 'psb': 19.5, 'pdin': 45.2, 'esp': 26.2, 'amp': 62.9, 'foc': 56.4, 'mots': 22.1, 'radar': 12.9, 'led': 8.9} 27.7 s
+
+── 第3轮 发热场（盖被子、没散热片） ──
+铜箔实际能贴 mm²: {'碗内壁前半圈': 2208, '降压板旁碗壁': 1472, '底盖前部': 1665}
+b_foil_rfoil 格子 145774 自身热阻 {'pd1': 45.4, 'bk5': 52.1, 'psb': 34.6, 'pdin': 62.2, 'esp': 34.9, 'amp': 80.7, 'foc': 73.4, 'mots': 29.3, 'radar': 20.6, 'led': 16.2} 37.3 s
+铜箔实际能贴 mm²: {'碗内壁前半圈': 2208, '降压板旁碗壁': 1472, '底盖前部': 1665}
+n_foil_rfoil_nohs 格子 145774 自身热阻 {'pd1': 34.7, 'bk5': 35.1, 'psb': 18.8, 'pdin': 45.0, 'esp': 25.1, 'amp': 60.4, 'foc': 56.3, 'mots': 21.8, 'radar': 12.9, 'led': 8.9} 26.9 s
+
+── 第3轮 各种用法的温度 ──
+== n_plain 曲线拟合最大误差 2.27 °C/W
+整夜监测                     bowl35 insert_front28 charger_tray35 midplate39 cover44 bracket35 partition34 @pd128 @ntc28 @bk536 @psb29 @esp44 @radar36 @mots33 @amp37 外壳摸到35
+灯全亮不关                    bowl36 insert_front29 charger_tray37 midplate45 cover46 bracket39 partition54 @pd130 @ntc29 @bk547 @psb31 @esp46 @radar49 @mots36 @amp42 外壳摸到38
+灯 60%                    bowl36 insert_front28 charger_tray36 midplate42 cover45 bracket38 partition45 @pd129 @ntc29 @bk543 @psb30 @esp46 @radar44 @mots35 @amp41 外壳摸到36
+C1 一直 20W                bowl64 insert_front70 charger_tray73 midplate64 cover69 bracket53 partition36 @pd177 @ntc75 @bk539 @psb36 @esp47 @radar36 @mots38 @amp38 外壳摸到63
+C1 20W+C2 5W+C3 2.5W 不停  bowl65 insert_front71 charger_tray74 midplate67 cover70 bracket55 partition37 @pd178 @ntc76 @bk570 @psb44 @esp49 @radar36 @mots41 @amp39 外壳摸到64
+C1 一直 10W                bowl46 insert_front50 charger_tray51 midplate46 cover49 bracket42 partition34 @pd153 @ntc52 @bk538 @psb31 @esp45 @radar36 @mots35 @amp38 外壳摸到46
+两个 5V 口都顶格 7.5W          bowl62 insert_front30 charger_tray37 midplate92 cover50 bracket42 partition36 @pd131 @ntc31 @bk598 @psb48 @esp47 @radar36 @mots38 @amp38 外壳摸到68
+电机卡死 11W                 bowl125 insert_front62 charger_tray131 midplate162 cover220 bracket252 partition139 @pd172 @ntc72 @bk573 @psb70 @esp126 @radar46 @mots253 @amp70 外壳摸到157
+电机卡死 1.3W                bowl42 insert_front32 charger_tray44 midplate50 cover55 bracket58 partition45 @pd134 @ntc33 @bk541 @psb34 @esp54 @radar37 @mots59 @amp41 外壳摸到45
+真实一夜(手机+手表+耳机) 峰值 bowl58 insert_front63 charger_tray65 midplate65 cover61 bracket46 partition41 @pd169 @ntc67 @bk569 @psb39 @esp45 @radar41 @mots34 @amp41 外壳摸到56
+一直 20W 有保护: 断开 18 次 bowl56 insert_front62 midplate65 cover58 bracket46 charger_tray64 partition36 @esp47 @amp38 @bk568 @pd167 @mots38 @psb42 @ntc65 @radar36 外壳摸到55 [(20.0, 0), (40.0, 1), (54.5, 0), (74.5, 1), (88.0, 0), (108.0, 1)]
+真实一夜 有保护: 断开 1 次 bowl56 insert_front62 midplate65 cover59 bracket44 charger_tray63 partition41 @esp45 @amp40 @bk569 @pd167 @mots33 @psb38 @ntc65 @radar41 外壳摸到55 [(25.0, 0), (45.0, 1)]
+== n_foil_rfoil 曲线拟合最大误差 3.02 °C/W
+整夜监测                     bowl34 insert_front28 charger_tray34 midplate39 cover43 bracket35 partition34 @pd129 @ntc29 @bk534 @psb29 @esp43 @radar36 @mots32 @amp36 外壳摸到34
+灯全亮不关                    bowl36 insert_front29 charger_tray36 midplate41 cover45 bracket38 partition54 @pd130 @ntc30 @bk542 @psb31 @esp46 @radar49 @mots36 @amp41 外壳摸到36
+灯 60%                    bowl35 insert_front28 charger_tray35 midplate40 cover45 bracket37 partition45 @pd129 @ntc29 @bk539 @psb30 @esp45 @radar44 @mots35 @amp41 外壳摸到36
+C1 一直 20W                bowl49 insert_front58 charger_tray63 midplate55 cover48 bracket48 partition35 @pd165 @ntc63 @bk537 @psb36 @esp47 @radar36 @mots37 @amp38 外壳摸到50
+C1 20W+C2 5W+C3 2.5W 不停  bowl51 insert_front59 charger_tray64 midplate57 cover49 bracket50 partition37 @pd166 @ntc64 @bk560 @psb44 @esp48 @radar36 @mots40 @amp39 外壳摸到51
+C1 一直 10W                bowl39 insert_front43 charger_tray46 midplate42 cover45 bracket39 partition34 @pd148 @ntc46 @bk535 @psb31 @esp45 @radar36 @mots35 @amp38 外壳摸到39
+两个 5V 口都顶格 7.5W          bowl57 insert_front30 charger_tray36 midplate75 cover46 bracket41 partition35 @pd131 @ntc31 @bk580 @psb47 @esp46 @radar36 @mots37 @amp38 外壳摸到58
+电机卡死 11W                 bowl124 insert_front59 charger_tray125 midplate159 cover215 bracket248 partition137 @pd170 @ntc69 @bk564 @psb69 @esp123 @radar45 @mots250 @amp69 外壳摸到154
+电机卡死 1.3W                bowl42 insert_front32 charger_tray42 midplate49 cover54 bracket58 partition45 @pd133 @ntc33 @bk537 @psb34 @esp53 @radar37 @mots58 @amp40 外壳摸到45
+真实一夜(手机+手表+耳机) 峰值 bowl45 insert_front52 charger_tray57 midplate56 cover44 bracket42 partition41 @pd159 @ntc57 @bk559 @psb40 @esp45 @radar41 @mots34 @amp40 外壳摸到46
+一直 20W 有保护: 断开 0 次 bowl51 insert_front59 midplate57 cover49 bracket50 charger_tray64 partition37 @esp48 @amp39 @bk560 @pd167 @mots40 @psb44 @ntc64 @radar36 外壳摸到51 []
+真实一夜 有保护: 断开 0 次 bowl45 insert_front53 midplate56 cover44 bracket42 charger_tray57 partition41 @esp45 @amp40 @bk559 @pd159 @mots34 @psb39 @ntc57 @radar41 外壳摸到46 []
+== n_foil_rfoil_nohs 曲线拟合最大误差 3.02 °C/W
+整夜监测                     bowl34 insert_front28 charger_tray34 midplate39 cover43 bracket35 partition34 @pd129 @ntc28 @bk534 @psb29 @esp43 @radar36 @mots32 @amp36 外壳摸到34
+灯全亮不关                    bowl36 insert_front29 charger_tray36 midplate41 cover45 bracket38 partition54 @pd130 @ntc30 @bk542 @psb31 @esp46 @radar49 @mots36 @amp41 外壳摸到36
+灯 60%                    bowl35 insert_front28 charger_tray35 midplate40 cover45 bracket37 partition45 @pd129 @ntc29 @bk539 @psb30 @esp45 @radar44 @mots35 @amp41 外壳摸到36
+C1 一直 20W                bowl47 insert_front60 charger_tray66 midplate58 cover47 bracket48 partition35 @pd169 @ntc66 @bk537 @psb36 @esp47 @radar36 @mots37 @amp38 外壳摸到52
+C1 20W+C2 5W+C3 2.5W 不停  bowl49 insert_front61 charger_tray67 midplate59 cover48 bracket50 partition37 @pd171 @ntc68 @bk560 @psb44 @esp48 @radar36 @mots40 @amp39 外壳摸到52
+C1 一直 10W                bowl38 insert_front44 charger_tray48 midplate44 cover45 bracket39 partition34 @pd150 @ntc48 @bk535 @psb31 @esp45 @radar36 @mots35 @amp37 外壳摸到40
+两个 5V 口都顶格 7.5W          bowl57 insert_front30 charger_tray36 midplate75 cover46 bracket41 partition35 @pd131 @ntc31 @bk580 @psb47 @esp46 @radar36 @mots37 @amp38 外壳摸到58
+电机卡死 11W                 bowl124 insert_front57 charger_tray125 midplate159 cover215 bracket248 partition137 @pd170 @ntc69 @bk564 @psb69 @esp123 @radar45 @mots250 @amp69 外壳摸到154
+电机卡死 1.3W                bowl42 insert_front31 charger_tray43 midplate49 cover54 bracket58 partition45 @pd133 @ntc33 @bk537 @psb34 @esp53 @radar37 @mots58 @amp40 外壳摸到45
+真实一夜(手机+手表+耳机) 峰值 bowl45 insert_front55 charger_tray60 midplate56 cover44 bracket43 partition41 @pd163 @ntc60 @bk559 @psb40 @esp45 @radar41 @mots34 @amp40 外壳摸到48
+一直 20W 有保护: 断开 12 次 bowl46 insert_front59 midplate57 cover47 bracket47 charger_tray65 partition36 @esp47 @amp38 @bk559 @pd168 @mots38 @psb43 @ntc65 @radar36 外壳摸到51 [(71.0, 0), (91.0, 1), (122.5, 0), (142.5, 1), (170.0, 0), (190.0, 1)]
+真实一夜 有保护: 断开 0 次 bowl45 insert_front55 midplate56 cover44 bracket43 charger_tray60 partition41 @esp45 @amp40 @bk559 @pd163 @mots34 @psb39 @ntc60 @radar41 外壳摸到48 []
+== b_foil_rfoil 曲线拟合最大误差 2.65 °C/W
+整夜监测                     bowl47 insert_front38 charger_tray45 midplate50 cover54 bracket45 partition42 @pd138 @ntc38 @bk544 @psb40 @esp54 @radar44 @mots42 @amp49 外壳摸到48
+灯全亮不关                    bowl55 insert_front44 charger_tray53 midplate60 cover64 bracket57 partition77 @pd145 @ntc45 @bk560 @psb48 @esp64 @radar73 @mots55 @amp60 外壳摸到62
+灯 60%                    bowl53 insert_front42 charger_tray50 midplate56 cover60 bracket53 partition62 @pd143 @ntc43 @bk554 @psb45 @esp61 @radar61 @mots50 @amp57 外壳摸到53
+C1 一直 20W                bowl76 insert_front85 charger_tray89 midplate82 cover74 bracket72 partition52 @pd192 @ntc89 @bk559 @psb57 @esp68 @radar46 @mots58 @amp60 外壳摸到80
+C1 20W+C2 5W+C3 2.5W 不停  bowl83 insert_front92 charger_tray96 midplate92 cover81 bracket80 partition58 @pd199 @ntc96 @bk594 @psb76 @esp75 @radar48 @mots66 @amp65 外壳摸到86
+C1 一直 10W                bowl57 insert_front62 charger_tray64 midplate60 cover61 bracket56 partition47 @pd165 @ntc64 @bk550 @psb46 @esp61 @radar45 @mots50 @amp54 外壳摸到58
+两个 5V 口都顶格 7.5W          bowl95 insert_front51 charger_tray57 midplate111 cover77 bracket69 partition54 @pd152 @ntc52 @bk5116 @psb81 @esp68 @radar47 @mots59 @amp58 外壳摸到99
+电机卡死 11W                 bowl236 insert_front148 charger_tray219 midplate253 cover308 bracket340 partition217 @pd1159 @ntc159 @bk5156 @psb168 @esp213 @radar86 @mots342 @amp158 外壳摸到261
+电机卡死 1.3W                bowl64 insert_front50 charger_tray63 midplate69 cover74 bracket78 partition63 @pd152 @ntc52 @bk557 @psb54 @esp73 @radar49 @mots78 @amp62 外壳摸到66
+真实一夜(手机+手表+耳机) 峰值 bowl56 insert_front61 charger_tray63 midplate64 cover55 bracket48 partition48 @pd166 @ntc63 @bk568 @psb47 @esp55 @radar48 @mots43 @amp49 外壳摸到59
+一直 20W 有保护: 断开 23 次 bowl70 insert_front62 midplate79 cover63 bracket58 charger_tray66 partition49 @esp63 @amp55 @bk582 @pd168 @mots53 @psb64 @ntc66 @radar46 外壳摸到72 [(33.5, 0), (53.5, 1), (64.5, 0), (84.5, 1), (93.5, 0), (113.5, 1)]
+真实一夜 有保护: 断开 0 次 bowl56 insert_front61 midplate64 cover55 bracket48 charger_tray63 partition48 @esp55 @amp49 @bk568 @pd166 @mots43 @psb47 @ntc63 @radar48 外壳摸到59 []
+
+── 第3轮 保护温度怎么定 ──
+一夜充电 25 度 合格小板 {'n1': 0, 'n2': 0, 'wh': [22.6, 8.0, 2.9], 'wh60': 15.7, '外壳摸到': 46, 'bowl': 45, 'insert_front': 53, 'charger_tray': 57, 'midplate': 56, 'cover': 44, '@pd1': 59, '@bk5': 59, 'partition': 41, '@radar': 41}
+   不加保护 {'n1': 0, 'n2': 0, 'wh': [22.6, 8.0, 2.9], 'wh60': 15.7, '外壳摸到': 46, 'bowl': 45, 'insert_front': 53, 'charger_tray': 57, 'midplate': 56, 'cover': 44, '@pd1': 59, '@bk5': 59, 'partition': 41, '@radar': 41}
+一夜充电 25 度 差的小板 {'n1': 2, 'n2': 1, 'wh': [11.2, 6.5, 1.5], 'wh60': 4.2, '外壳摸到': 47, 'bowl': 48, 'insert_front': 55, 'charger_tray': 61, 'midplate': 66, 'cover': 44, '@pd1': 66, '@bk5': 70, 'partition': 41, '@radar': 41}
+   不加保护 {'n1': 0, 'n2': 0, 'wh': [22.6, 8.0, 2.9], 'wh60': 15.7, '外壳摸到': 67, 'bowl': 62, 'insert_front': 80, 'charger_tray': 88, 'midplate': 78, 'cover': 59, '@pd1': 94, '@bk5': 83, 'partition': 41, '@radar': 41}
+一夜充电 夏天 30 度 合格小板 {'n1': 1, 'n2': 0, 'wh': [16.9, 8.0, 2.9], 'wh60': 9.9, '外壳摸到': 50, 'bowl': 49, 'insert_front': 56, 'charger_tray': 60, 'midplate': 60, 'cover': 49, '@pd1': 63, '@bk5': 63, 'partition': 46, '@radar': 46}
+一夜充电 夏天 30 度 差的小板 {'n1': 2, 'n2': 1, 'wh': [10.9, 6.2, 1.1], 'wh60': 4.0, '外壳摸到': 48, 'bowl': 50, 'insert_front': 56, 'charger_tray': 61, 'midplate': 65, 'cover': 49, '@pd1': 66, '@bk5': 71, 'partition': 46, '@radar': 46}
+一夜充电 被子盖住 合格小板 {'n1': 1, 'n2': 0, 'wh': [17.0, 8.0, 2.9], 'wh60': 10.0, '外壳摸到': 57, 'bowl': 54, 'insert_front': 58, 'charger_tray': 60, 'midplate': 63, 'cover': 55, '@pd1': 63, '@bk5': 66, 'partition': 48, '@radar': 48}
+一夜充电 被子盖住 差的小板 {'n1': 2, 'n2': 1, 'wh': [11.1, 6.2, 1.1], 'wh60': 4.2, '外壳摸到': 57, 'bowl': 54, 'insert_front': 58, 'charger_tray': 62, 'midplate': 65, 'cover': 56, '@pd1': 67, '@bk5': 70, 'partition': 48, '@radar': 48}
+三口一直顶格 10 小时 25 度 合格小板 {'n1': 15, 'n2': 26, 'wh': [102.7, 32.6, 11.4], 'wh60': 16.0, '外壳摸到': 48, 'bowl': 50, 'insert_front': 55, 'charger_tray': 60, 'midplate': 66, 'cover': 48, '@pd1': 63, '@bk5': 71, 'partition': 46, '@radar': 44}
+   不加保护 {'n1': 0, 'n2': 0, 'wh': [200.2, 75.1, 75.1], 'wh60': 20.2, '外壳摸到': 64, 'bowl': 64, 'insert_front': 60, 'charger_tray': 66, 'midplate': 85, 'cover': 54, '@pd1': 69, '@bk5': 89, 'partition': 47, '@radar': 45}
+三口一直顶格 10 小时 25 度 差的小板 {'n1': 27, 'n2': 1, 'wh': [24.0, 25.2, 0.2], 'wh60': 3.3, '外壳摸到': 48, 'bowl': 46, 'insert_front': 57, 'charger_tray': 62, 'midplate': 61, 'cover': 46, '@pd1': 68, '@bk5': 75, 'partition': 46, '@radar': 44}
+   不加保护 {'n1': 0, 'n2': 0, 'wh': [200.2, 75.1, 75.1], 'wh60': 20.2, '外壳摸到': 92, 'bowl': 90, 'insert_front': 93, 'charger_tray': 105, 'midplate': 126, 'cover': 74, '@pd1': 110, '@bk5': 134, 'partition': 49, '@radar': 45}
+三口一直顶格 10 小时 夏天 30 度 合格小板 {'n1': 21, 'n2': 28, 'wh': [64.7, 30.1, 7.6], 'wh60': 9.5, '外壳摸到': 50, 'bowl': 51, 'insert_front': 56, 'charger_tray': 60, 'midplate': 65, 'cover': 52, '@pd1': 63, '@bk5': 71, 'partition': 51, '@radar': 49}
+三口一直顶格 10 小时 夏天 30 度 差的小板 {'n1': 28, 'n2': 1, 'wh': [19.3, 25.1, 0.2], 'wh60': 2.7, '外壳摸到': 52, 'bowl': 51, 'insert_front': 57, 'charger_tray': 62, 'midplate': 63, 'cover': 51, '@pd1': 68, '@bk5': 74, 'partition': 51, '@radar': 49}
+三口一直顶格 10 小时 被子盖住 合格小板 {'n1': 25, 'n2': 2, 'wh': [37.2, 25.8, 1.2], 'wh60': 9.5, '外壳摸到': 59, 'bowl': 58, 'insert_front': 58, 'charger_tray': 61, 'midplate': 66, 'cover': 63, '@pd1': 64, '@bk5': 71, 'partition': 63, '@radar': 62}
+三口一直顶格 10 小时 被子盖住 差的小板 {'n1': 19, 'n2': 1, 'wh': [9.7, 25.2, 0.2], 'wh60': 2.8, '外壳摸到': 74, 'bowl': 70, 'insert_front': 60, 'charger_tray': 64, 'midplate': 82, 'cover': 64, '@pd1': 70, '@bk5': 85, 'partition': 64, '@radar': 62}
+
+── 第4轮 喇叭和麦克风 ──
+{'none': {'snr': 28.7, 'hit': 95, 'false': 0.0}, 'lowheavy': {'snr': -5.6, 'hit': 0, 'false': 0.0}, 'shaped': {'snr': 24.8, 'hit': 85, 'false': 0.5}, 'shaped_loud': {'snr': 18.7, 'hit': 85, 'false': 0.5}, 'pwm': {'led_before': 1000, 'led_after': 20000, 'motor': 25000, 'ear': 16000}}
+
+── 第4轮 电机和磁铁 ──
+{'J': 205, 'mass_g': 188, 'cg': [0.3, 1.6, 72.7]} g·cm² x10
+field [{"gap": 0.5, "strong": 46.7, "weak": 25.7}, {"gap": 1.0, "strong": 31.4, "weak": 17.3}, {"gap": 1.5, "strong": 18.9, "weak": 10.4}, {"gap": 2.0, "strong": 9.9, "weak": 5.4}, {"gap": 2.5, "strong": 3.8, "weak": 2.1}, {"gap": 3.0, "strong": 0.0, "weak": 0.0}, {"gap": 4.0, "strong": 3.6, "weak": 2.0}, {"gap": 5.0, "strong": 4.4, "weak": 2.4}, {"gap": 6.0, "strong": 4.1, "weak": 2.2}]
+field_now {"before": {"gap": 1.5, "mT": 18.9}, "after": {"gap": 0.7, "mT": 40.4, "lo": 31.4, "hi": 49.9}, "need": [30, 90]}
+too_weak_over {"strong": 1.1, "weak": 0.3}
+ecc [{"off": 0, "err": 0.0}, {"off": 0.1, "err": 0.01}, {"off": 0.25, "err": 0.05}, {"off": 0.5, "err": 0.22}, {"off": 1.0, "err": 1.53}]
+spk_field_mT 0.21
+inertia {"J": 205, "mass_g": 188, "cg": [0.3, 1.6, 72.7]}
+move {"done": 4.59, "end": 90.21, "cut": null, "over": 0.68, "tmax": 11.7}
+block {"done": null, "end": 34.93, "cut": 1.71, "over": -54.83, "tmax": 25.5, "force_N": 0.49}
+jitter {"hold_deg": 0.273, "hold_um": 48.6, "off_deg": 0.0, "off_um": 0.0, "heart_um": [100, 500], "breath_um": [4000, 12000]}
+stiff {"x2": {"done": 2.92, "end": 90.36, "cut": null, "over": 0.36, "tmax": 19.4}, "x3": {"done": 2.92, "end": 89.93, "cut": null, "over": -0.07, "tmax": 25.5}}
+ffc_torque_mNm 0.048
+reaction {"motor_mNm": 25.5, "table_mNm": 148.0}
+vib {"f0": 187, "rows": [{"name": "白噪音（睡觉音量）", "F": 0.085, "um": 0.066}, {"name": "闹铃（最大声）", "F": 3.79, "um": 1.314}]}
+
+── 第4轮 雷达穿壳 ──
+patch [{"k": "收 1", "gap": 12.3, "wall": 1.53, "inc": 6.2}, {"k": "收 2", "gap": 12.01, "wall": 1.54, "inc": 8.3}, {"k": "发 1", "gap": 10.44, "wall": 1.56, "inc": 12.9}, {"k": "发 2", "gap": 10.33, "wall": 1.56, "inc": 12.9}]
+cone {"n": 234, "wall": [1.45, 1.53], "inc": [2.4, 66.2]}
+wall [{"t": 1.0, "loss2": 1.83, "refl": -7.4}, {"t": 1.2, "loss2": 1.05, "refl": -9.7}, {"t": 1.4, "loss2": 0.42, "refl": -15.9}, {"t": 1.52, "loss2": 0.36, "refl": -23.2}, {"t": 1.6, "loss2": 0.47, "refl": -16.2}, {"t": 1.8, "loss2": 1.16, "refl": -9.7}, {"t": 2.0, "loss2": 2.0, "refl": -7.4}, {"t": 2.4, "loss2": 2.38, "refl": -6.9}, {"t": 3.0, "loss2": 0.71, "refl": -18.5}]
+angle [{"th": 0, "loss2": 0.36, "refl": -23.2}, {"th": 20, "loss2": 0.36, "refl": -21.9}, {"th": 40, "loss2": 0.5, "refl": -13.0}, {"th": 60, "loss2": 1.44, "refl": -5.7}]
+er [{"er": 2.55, "refl": -20.9, "loss2": 0.34}, {"er": 2.65, "refl": -23.5, "loss2": 0.34}, {"er": 2.75, "refl": -23.2, "loss2": 0.36}, {"er": 2.85, "refl": -19.8, "loss2": 0.38}, {"er": 2.95, "refl": -17.3, "loss2": 0.43}]
+tan [{"name": "普通 PLA", "loss2": 0.36}, {"name": "掺炭黑多的黑色 PLA（估）", "loss2": 1.56}, {"name": "碳纤维/金属粉 PLA（估）", "loss2": 14.33}]
+gap {"1.52": [0.42, -0.87], "1.2": [3.44, -3.33], "2.0": [4.53, -4.95]}
+gap_now {"gaps": [12.3, 12.01, 10.44, 10.33], "off": [-0.2, -0.49, 0.44, 0.33]}
+gap_best {"dy": 0.0, "worst": 0.49}
+bed [{"d": 0.4, "h": -100, "off": 33.3, "gain2": -1.8}, {"d": 0.4, "h": 50, "off": 13.6, "gain2": -0.3}, {"d": 0.4, "h": 150, "off": 0.7, "gain2": -0.0}, {"d": 0.4, "h": 300, "off": 19.8, "gain2": -0.7}, {"d": 0.7, "h": -100, "off": 23.1, "gain2": -0.9}, {"d": 0.7, "h": 50, "off": 11.2, "gain2": -0.2}, {"d": 0.7, "h": 150, "off": 3.0, "gain2": -0.0}, {"d": 0.7, "h": 300, "off": 8.8, "gain2": -0.1}, {"d": 1.0, "h": -100, "off": 18.7, "gain2": -0.6}, {"d": 1.0, "h": 50, "off": 10.2, "gain2": -0.2}, {"d": 1.0, "h": 150, "off": 4.5, "gain2": -0.0}, {"d": 1.0, "h": 300, "off": 3.9, "gain2": -0.0}, {"d": 1.5, "h": -100, "off": 15.2, "gain2": -0.4}, {"d": 1.5, "h": 50, "off": 9.5, "gain2": -0.2}, {"d": 1.5, "h": 150, "off": 5.7, "gain2": -0.1}, {"d": 1.5, "h": 300, "off": 0.0, "gain2": -0.0}]
+yaw [{"yaw": 0, "gain2": -0.0}, {"yaw": 10, "gain2": -0.2}, {"yaw": 20, "gain2": -0.7}, {"yaw": 30, "gain2": -1.5}, {"yaw": 45, "gain2": -3.4}, {"yaw": 60, "gain2": -6.0}]
+
+── 第4轮 Wi-Fi ──
+plain 总辐射 -44.87 dB 水平面平均 -45.0 最弱方向 -56.56 最强 -40.69 15.5 s 残余 2.4e-02
+foil 总辐射 -45.25 dB 水平面平均 -45.42 最弱方向 -58.76 最强 -40.51 11.9 s 残余 1.2e+00
+bad 总辐射 -50.84 dB 水平面平均 -50.88 最弱方向 -58.83 最强 -46.97 10.0 s 残余 2.3e+02
+
+── 第5轮 整夜 15 种情况 ──
+■ 正常一夜
+   前 在床误记离床 40 | 未知 0 | 没对准 0 | 有效监测 450.5 | 心率有效 0 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.04 | 最低雷达V 4.91 | 最大W 34.4 | 手机Wh 22.1 | 坏 false | 温度 c160 bk60 shell46 tray57 mid57 bowl46 part51 rad46 mot40 br43
+   后 在床误记离床 0 | 未知 0 | 没对准 40 | 有效监测 450.5 | 心率有效 450.5 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.05 | 最低雷达V 4.91 | 最大W 34 | 手机Wh 22.1 | 坏 false | 温度 c159 bk58 shell46 tray57 mid55 bowl44 part44 rad43 mot34 br42
+■ 半夜停电 3 分钟
+   前 在床误记离床 40.4 | 未知 0 | 没对准 0 | 有效监测 447 | 心率有效 0 | 丢记录 0 | 夜里打扰 2 | 重启 1 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 860 | 顶着秒 0 | 闹钟晚 没响 | 鼾声 95% | 最低主控V 5.04 | 最低雷达V 4.91 | 最大W 34.4 | 手机Wh 22.1 | 坏 false | 温度 c160 bk60 shell46 tray57 mid57 bowl46 part51 rad46 mot40 br43
+   后 在床误记离床 0 | 未知 0.1 | 没对准 40 | 有效监测 447.6 | 心率有效 447.6 | 丢记录 0 | 夜里打扰 0 | 重启 1 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.05 | 最低雷达V 4.91 | 最大W 34 | 手机Wh 22.1 | 坏 false | 温度 c159 bk58 shell46 tray57 mid55 bowl44 part44 rad43 mot34 br42
+■ Wi-Fi 断 1 小时
+   前 在床误记离床 40 | 未知 0 | 没对准 0 | 有效监测 450.5 | 心率有效 0 | 丢记录 60 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.04 | 最低雷达V 4.91 | 最大W 34.4 | 手机Wh 22.1 | 坏 false | 温度 c160 bk60 shell46 tray57 mid57 bowl46 part51 rad46 mot40 br43
+   后 在床误记离床 0 | 未知 0 | 没对准 40 | 有效监测 450.5 | 心率有效 450.5 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.05 | 最低雷达V 4.91 | 最大W 34 | 手机Wh 22.1 | 坏 false | 温度 c159 bk58 shell46 tray57 mid55 bowl44 part44 rad43 mot34 br42
+■ 雷达断流 4 分钟
+   前 在床误记离床 44 | 未知 0 | 没对准 0 | 有效监测 445.5 | 心率有效 0 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.04 | 最低雷达V 4.91 | 最大W 34.4 | 手机Wh 22.1 | 坏 false | 温度 c160 bk60 shell46 tray57 mid57 bowl46 part51 rad46 mot40 br43
+   后 在床误记离床 0 | 未知 3.8 | 没对准 40 | 有效监测 445.5 | 心率有效 445.5 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.05 | 最低雷达V 4.91 | 最大W 34 | 手机Wh 22.1 | 坏 false | 温度 c159 bk58 shell46 tray57 mid55 bowl44 part44 rad43 mot34 br42
+■ 枕头挡住月亮
+   前 在床误记离床 17.1 | 未知 0 | 没对准 0 | 有效监测 0 | 心率有效 0 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 0 | 顶着秒 30477 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.04 | 最低雷达V 4.91 | 最大W 38.5 | 手机Wh 22.1 | 坏 false | 温度 c160 bk60 shell87 tray75 mid91 bowl73 part83 rad46 mot132 br131
+   后 在床误记离床 0 | 未知 0 | 没对准 508 | 有效监测 0 | 心率有效 0 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 0 | 顶着秒 1 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.05 | 最低雷达V 4.91 | 最大W 34 | 手机Wh 22.1 | 坏 false | 温度 c159 bk58 shell46 tray57 mid55 bowl44 part44 rad43 mot34 br42
+■ 编码器坏了
+   前 在床误记离床 508 | 未知 0 | 没对准 0 | 有效监测 0 | 心率有效 0 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 0 | 顶着秒 28560 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.04 | 最低雷达V 4.91 | 最大W 38.5 | 手机Wh 22.1 | 坏 false | 温度 c160 bk60 shell87 tray74 mid90 bowl73 part80 rad46 mot131 br130
+   后 在床误记离床 0 | 未知 0 | 没对准 16 | 有效监测 468.6 | 心率有效 468.6 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 0 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.05 | 最低雷达V 4.91 | 最大W 33.5 | 手机Wh 22.1 | 坏 false | 温度 c159 bk58 shell46 tray57 mid55 bowl44 part44 rad43 mot34 br42
+■ 主控程序卡死
+   前 在床误记离床 17.1 | 未知 0 | 没对准 0 | 有效监测 112.1 | 心率有效 0 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 0 | 顶着秒 23400 | 闹钟晚 没响 | 鼾声 95% | 最低主控V 5.04 | 最低雷达V 4.91 | 最大W 34.4 | 手机Wh 22.1 | 坏 false | 温度 c160 bk60 shell87 tray74 mid90 bowl73 part80 rad46 mot131 br130
+   后 在床误记离床 0 | 未知 0.1 | 没对准 40 | 有效监测 449.2 | 心率有效 449.2 | 丢记录 0 | 夜里打扰 0 | 重启 1 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.05 | 最低雷达V 4.91 | 最大W 34 | 手机Wh 22.1 | 坏 false | 温度 c159 bk58 shell46 tray57 mid55 bowl44 part44 rad43 mot34 br42
+■ 换成 20W 手机充电头
+   前 在床误记离床 63.4 | 未知 0 | 没对准 0 | 有效监测 351.3 | 心率有效 0 | 丢记录 0 | 夜里打扰 3631 | 重启 2676 | 断电保护次数 2675 | C1断 0 | 5V断 0 | 夜里转 21273 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.04 | 最低雷达V 4.91 | 最大W 39.1 | 手机Wh 21.5 | 坏 false | 温度 c145 bk48 shell39 tray44 mid46 bowl39 part51 rad46 mot41 br43
+   后 在床误记离床 0 | 未知 0 | 没对准 40 | 有效监测 450.5 | 心率有效 450.5 | 丢记录 0 | 夜里打扰 0 | 重启 1 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.05 | 最低雷达V 4.91 | 最大W 12.9 | 手机Wh 0 | 坏 false | 温度 c129 bk56 shell43 tray34 mid54 bowl43 part44 rad42 mot33 br35
+■ 换成 5V 2A 老充电头
+   前 在床误记离床 362.3 | 未知 0 | 没对准 0 | 有效监测 0 | 心率有效 0 | 丢记录 0 | 夜里打扰 7543 | 重启 4632 | 断电保护次数 4631 | C1断 0 | 5V断 0 | 夜里转 0 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 2.59 | 最低雷达V 2.45 | 最大W 44.1 | 手机Wh 21.1 | 坏 false | 温度 c141 bk49 shell40 tray40 mid48 bowl57 part51 rad46 mot38 br59
+   后 在床误记离床 0 | 未知 0 | 没对准 21 | 有效监测 468.6 | 心率有效 468.6 | 丢记录 0 | 夜里打扰 0 | 重启 1 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 0 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 4.73 | 最低雷达V 4.67 | 最大W 2.5 | 手机Wh 0 | 坏 false | 温度 c129 bk35 shell34 tray34 mid38 bowl34 part37 rad38 mot32 br35
+■ 软排线断一根 5V 芯
+   前 在床误记离床 40 | 未知 0 | 没对准 0 | 有效监测 450.5 | 心率有效 0 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.04 | 最低雷达V 4.91 | 最大W 34.4 | 手机Wh 22.1 | 坏 false | 温度 c160 bk60 shell46 tray57 mid57 bowl46 part51 rad46 mot40 br43
+   后 在床误记离床 0 | 未知 0 | 没对准 40 | 有效监测 450.5 | 心率有效 450.5 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.05 | 最低雷达V 4.91 | 最大W 34 | 手机Wh 22.1 | 坏 false | 温度 c159 bk58 shell46 tray57 mid55 bowl44 part44 rad43 mot34 br42
+■ C3 口被金属短路
+   前 在床误记离床 151.4 | 未知 0 | 没对准 0 | 有效监测 83.3 | 心率有效 0 | 丢记录 0 | 夜里打扰 15279 | 重启 8400 | 断电保护次数 8400 | C1断 0 | 5V断 0 | 夜里转 87100 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 4.94 | 最低雷达V 4.84 | 最大W 58.6 | 手机Wh 20.2 | 坏 false | 温度 c160 bk98 shell71 tray57 mid94 bowl74 part52 rad48 mot51 br70
+   后 在床误记离床 0 | 未知 0 | 没对准 40 | 有效监测 450.5 | 心率有效 450.5 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.05 | 最低雷达V 4.91 | 最大W 34 | 手机Wh 22.1 | 坏 false | 温度 c159 bk58 shell46 tray57 mid55 bowl44 part44 rad43 mot34 br42
+■ 月亮缝洒进 10 ml 水
+   前 在床误记离床 17.1 | 未知 0 | 没对准 0 | 有效监测 160.9 | 心率有效 0 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 0 | 顶着秒 0 | 闹钟晚 没响 | 鼾声 95% | 最低主控V 5.04 | 最低雷达V 4.91 | 最大W 34.4 | 手机Wh 19.8 | 坏 true | 温度 c160 bk60 shell46 tray57 mid57 bowl46 part51 rad46 mot40 br43
+   后 在床误记离床 0 | 未知 0 | 没对准 40 | 有效监测 450.5 | 心率有效 450.5 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.05 | 最低雷达V 4.91 | 最大W 34 | 手机Wh 22.1 | 坏 false | 温度 c159 bk58 shell46 tray57 mid55 bowl44 part44 rad43 mot34 br42
+■ 被子盖住 + 三口充电
+   前 在床误记离床 40 | 未知 0 | 没对准 0 | 有效监测 450.5 | 心率有效 0 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.04 | 最低雷达V 4.91 | 最大W 34.4 | 手机Wh 22.1 | 坏 false | 温度 c165 bk67 shell58 tray63 mid64 bowl56 part58 rad54 mot53 br54
+   后 在床误记离床 0 | 未知 0 | 没对准 40 | 有效监测 450.5 | 心率有效 450.5 | 丢记录 0 | 夜里打扰 1 | 重启 0 | 断电保护次数 0 | C1断 1 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.05 | 最低雷达V 4.91 | 最大W 33.5 | 手机Wh 22 | 坏 false | 温度 c162 bk64 shell55 tray60 mid61 bowl53 part53 rad52 mot43 br47
+■ 被子盖住 + 差的小板
+   前 在床误记离床 40 | 未知 0 | 没对准 0 | 有效监测 450.5 | 心率有效 0 | 丢记录 0 | 夜里打扰 0 | 重启 0 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.04 | 最低雷达V 4.91 | 最大W 36.4 | 手机Wh 22.1 | 坏 false | 温度 c1104 bk97 shell86 tray99 mid91 bowl76 part59 rad55 mot55 br68
+   后 在床误记离床 0 | 未知 0 | 没对准 40 | 有效监测 450.5 | 心率有效 450.5 | 丢记录 0 | 夜里打扰 2 | 重启 0 | 断电保护次数 0 | C1断 7 | 5V断 6 | 夜里转 180 | 顶着秒 0 | 闹钟晚 0 | 鼾声 95% | 最低主控V 5.05 | 最低雷达V 4.91 | 最大W 35.5 | 手机Wh 5.1 | 坏 false | 温度 c162 bk70 shell52 tray58 mid64 bowl52 part53 rad52 mot44 br47
+■ 停电后 Wi-Fi 也没了
+   前 在床误记离床 40.4 | 未知 0 | 没对准 0 | 有效监测 447 | 心率有效 0 | 丢记录 317 | 夜里打扰 2 | 重启 1 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 860 | 顶着秒 0 | 闹钟晚 没响 | 鼾声 95% | 最低主控V 5.04 | 最低雷达V 4.91 | 最大W 34.4 | 手机Wh 22.1 | 坏 false | 温度 c160 bk60 shell46 tray57 mid57 bowl46 part51 rad46 mot40 br43
+   后 在床误记离床 0 | 未知 0.1 | 没对准 40 | 有效监测 447.6 | 心率有效 447.6 | 丢记录 0 | 夜里打扰 0 | 重启 1 | 断电保护次数 0 | C1断 0 | 5V断 0 | 夜里转 180 | 顶着秒 0 | 闹钟晚 180 | 鼾声 95% | 最低主控V 5.05 | 最低雷达V 4.91 | 最大W 34 | 手机Wh 22.1 | 坏 false | 温度 c159 bk58 shell46 tray57 mid55 bowl44 part44 rad43 mot34 br42
+用时 4975 ms

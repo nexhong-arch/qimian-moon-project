@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+源文件/log/
+源文件/结果/
+源文件/build/parts/
+源文件/build/hw/
+源文件/sim/out/
+*.so
