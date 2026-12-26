@@ -1,31 +1,31 @@
 每个打印件：是不是封闭的单一实体、体积、外形尺寸。单位 mm。
 
 ── 零件1 ──
-bowl          solids=1 valid=True vol=  51.09 wt=True bodies=1 tri=169970 z[5.00,42.00] xy[148.0x148.0] 6.8s
+bowl          solids=1 valid=True vol=  51.09 wt=True bodies=1 tri=169970 z[5.00,42.00] xy[148.0x148.0] 5.5s
 clamp_ring    solids=1 valid=True vol=   1.39 wt=True bodies=1 tri= 10784 z[22.10,24.00] xy[48.6x48.6] 0.2s
-retainer      solids=1 valid=True vol=   2.62 wt=True bodies=1 tri=  9170 z[29.72,32.30] xy[67.9x68.0] 0.3s
+retainer      solids=1 valid=True vol=   2.62 wt=True bodies=1 tri=  9170 z[29.72,32.30] xy[67.9x68.0] 0.2s
 bracket       solids=1 valid=True vol=   4.87 wt=True bodies=1 tri=  9304 z[13.50,21.40] xy[36.0x72.6] 0.4s
-enc_tray      solids=1 valid=True vol=   3.79 wt=True bodies=1 tri=  1900 z[6.30,13.40] xy[32.8x50.8] 0.4s
+enc_tray      solids=1 valid=True vol=   3.79 wt=True bodies=1 tri=  1900 z[6.30,13.40] xy[32.8x50.8] 0.3s
 
 ── 零件2 ──
-ring          solids=1 valid=True vol=  32.22 wt=True bodies=1 tri= 90878 z[34.00,38.91] xy[140.3x140.3] 2.5s
-deck          solids=1 valid=True vol=  21.39 wt=True bodies=1 tri= 29012 z[34.50,38.00] xy[92.4x92.4] 0.6s
-lit           solids=1 valid=True vol=  22.21 wt=True bodies=1 tri= 27168 z[38.15,152.56] xy[128.0x40.4] 2.1s
-insert_front  solids=1 valid=True vol=   2.11 wt=True bodies=1 tri= 21490 z[11.65,23.50] xy[55.7x10.8] 1.0s
+ring          solids=1 valid=True vol=  32.22 wt=True bodies=1 tri= 90878 z[34.00,38.91] xy[140.3x140.3] 1.5s
+deck          solids=1 valid=True vol=  21.39 wt=True bodies=1 tri= 29012 z[34.50,38.00] xy[92.4x92.4] 0.5s
+lit           solids=1 valid=True vol=  22.21 wt=True bodies=1 tri= 27168 z[38.15,152.56] xy[128.0x40.4] 1.9s
+insert_front  solids=1 valid=True vol=   2.11 wt=True bodies=1 tri= 21490 z[11.65,23.50] xy[55.7x10.8] 0.9s
 insert_rear   solids=1 valid=True vol=   1.14 wt=True bodies=1 tri= 19410 z[11.65,23.50] xy[23.7x10.8] 0.5s
-charger_tray  solids=1 valid=True vol=   2.57 wt=True bodies=1 tri=  9402 z[12.00,22.00] xy[70.0x28.5] 1.1s
+charger_tray  solids=1 valid=True vol=   2.57 wt=True bodies=1 tri=  9402 z[12.00,22.00] xy[70.0x28.5] 0.9s
 
 ── 零件3 ──
-dark          solids=1 valid=True vol=  26.64 wt=True bodies=1 tri= 15396 z[38.15,153.08] xy[128.0x43.3] 2.2s
-partition     solids=1 valid=True vol=  28.04 wt=True bodies=1 tri= 20602 z[42.15,152.73] xy[128.0x17.9] 1.8s
-midplate      solids=1 valid=True vol=  37.34 wt=True bodies=1 tri= 47684 z[22.00,33.98] xy[135.6x127.8] 2.8s
-hub           solids=1 valid=True vol=   9.72 wt=True bodies=1 tri= 14278 z[24.10,34.50] xy[52.8x52.8] 0.7s
-inlet_tray    solids=1 valid=True vol=   0.85 wt=True bodies=1 tri=  5352 z[17.00,22.00] xy[37.6x21.9] 0.6s
+dark          solids=1 valid=True vol=  26.64 wt=True bodies=1 tri= 15396 z[38.15,153.08] xy[128.0x43.3] 1.5s
+partition     solids=1 valid=True vol=  28.04 wt=True bodies=1 tri= 20602 z[42.15,152.73] xy[128.0x17.9] 1.6s
+midplate      solids=1 valid=True vol=  37.34 wt=True bodies=1 tri= 47684 z[22.00,33.98] xy[135.6x127.8] 2.4s
+hub           solids=1 valid=True vol=   9.72 wt=True bodies=1 tri= 14278 z[24.10,34.50] xy[52.8x52.8] 0.6s
+inlet_tray    solids=1 valid=True vol=   0.85 wt=True bodies=1 tri=  5352 z[17.00,22.00] xy[37.6x21.9] 0.5s
 
 ── 零件4 ──
-cover         solids=1 valid=True vol=  27.44 wt=True bodies=1 tri= 43648 z[2.50,21.80] xy[122.0x122.0] 3.4s
-cradle        solids=1 valid=True vol=  12.47 wt=True bodies=1 tri= 25234 z[38.00,74.86] xy[85.4x44.4] 2.4s
+cover         solids=1 valid=True vol=  27.44 wt=True bodies=1 tri= 43648 z[2.50,21.80] xy[122.0x122.0] 2.4s
+cradle        solids=1 valid=True vol=  12.47 wt=True bodies=1 tri= 25234 z[38.00,74.86] xy[85.4x44.4] 2.2s
 bush_in       solids=1 valid=True vol=   4.01 wt=True bodies=1 tri=  3360 z[24.05,31.00] xy[56.8x56.8] 0.1s
-bush_out      solids=1 valid=True vol=   2.69 wt=True bodies=1 tri=  1680 z[24.00,29.15] xy[58.0x58.0] 0.1s
-radar_pads    solids=1 valid=True vol=   0.70 wt=True bodies=1 tri= 20308 z[0.00,4.20] xy[23.2x33.5] 0.9s
-hw ok 3.3405532836914062
+bush_out      solids=1 valid=True vol=   2.69 wt=True bodies=1 tri=  1680 z[24.00,29.15] xy[58.0x58.0] 0.0s
+radar_pads    solids=1 valid=True vol=   0.70 wt=True bodies=1 tri= 20308 z[0.00,4.20] xy[23.2x33.5] 0.8s
+hw ok 2.8059170246124268

@@ -56,7 +56,7 @@ def path():
     def go(name,mov,fix,steps,allow=.05):
         v=[(s,round((mov.translate([0,float(s[0]),float(s[1])])^fix).volume(),2)) for s in steps]; mx=max(v,key=lambda q:q[1]); print(f'{name}: 最大干涉 {mx[1]} mm3 {mx[0] if mx[1]>allow else ""}'); bad.append(name) if mx[1]>allow else None
     shell=U([F['bowl'],F['insert_front'],F['insert_rear']]); mid=U([F['midplate'],H['psb'],H['amp'],H['bk5'],H['ntcb']])
-    go('1 中层板（先装好分电板、功放、降压板）从碗口往下放',mid,shell,[(0,t) for t in np.arange(0,30.1,1.5)])
+    go('1 中层板（先装好分电板、功放）从碗口往下放',mid,shell,[(0,t) for t in np.arange(0,30.1,1.5)])
     ct=U([F['charger_tray'],H['pd1'],H['c2'],H['c3'],H['hs1'],H['ntc']]); it=U([F['inlet_tray'],H['pdin']]); fx=U([shell,F['midplate'],H['psb']]); best=None
     import collections                                                         # 托架在 (后退量, 高度) 平面里找一条全程不碰的路：先抬到位再推到位，反过来就是拆
     fx=U([shell,F['midplate']])                                                  # 分电板在中层板上面，挡不到这条路

@@ -16,7 +16,7 @@ for q in range(300):
         if d>wo: wo=d; at=f'{k} {c} 真 {T[w].max():.1f} 监测点 {m[k]:.1f}'
 print(f'① 300 组随机负载，稳态：监测点最多漏报 {wo:.2f} °C  {at}')
 # ② 完整三维推一夜：每步 60 秒，隐式
-dt=60.; B=A+sp.diags(C/dt); Mi=sp.diags(1/B.diagonal()); qs=np.array([src[s][ins]/src[s].sum() for s in S]); T=np.zeros(N); pk={k:-9 for k in G}; pk.update({'@'+s:-9 for s in('pd1','bk5')}); x=np.zeros((len(S),len(H.tau))); pr=dict(pk); E=0; EN=300; WM=H.mapw(); Q=np.sqrt(np.clip(F/F.max(1)[:,None],0,1))**H.pw; hard=(pt>=0)|np.any([src[s][ins] for s in S],0); MP=[]
+dt=60.; B=A+sp.diags(C/dt); Mi=sp.diags(1/B.diagonal()); qs=np.array([qv(s) for s in S]); T=np.zeros(N); pk={k:-9 for k in G}; pk.update({'@'+s:-9 for s in('pd1','bk5')}); x=np.zeros((len(S),len(H.tau))); pr=dict(pk); E=0; EN=300; WM=H.mapw(); Q=np.sqrt(np.clip(F/F.max(1)[:,None],0,1))**H.pw; hard=(pt>=0)|np.any([src[s][ins] for s in S],0); MP=[]
 for k in range(EN):
     t=(k+.5)*dt/60; p=np.array([r3.night(t)[s] for s in S]); T,_=sla.cg(B,p@qs+C/dt*T,x0=T,rtol=1e-6,maxiter=3000,M=Mi); x+=(p[:,None]-x)*(1-np.exp(-dt/H.tau)); m=H.tab(25+np.einsum('jk,jki->i',x,H.A))
     for n,w in G.items(): v=25+float(T[w].max()); pk[n]=max(pk[n],v); pr[n]=max(pr[n],m[n]); E=max(E,abs(v-m[n]))

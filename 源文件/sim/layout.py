@@ -8,39 +8,39 @@ rad=math.radians
 def pol(r,a): return r*math.cos(rad(a)), r*math.sin(rad(a))
 def q(m,mat,r,a,lr,lt,z0,z1,tag=None):     # 极坐标摆的方块：lr 径向长，lt 切向长
     x,y=pol(r,a); m.p.append(('q',mat,round(x,3),round(y,3),lr,lt,round(a,2),round(z0,3),round(z1,3),tag)); return m
-def pad(m,name,r,a,lab=None,d=(0,0,1),big=False,t=1.6):
-    x,y=pol(r,a); m.c('gold',x,y,2.4 if big else 1.9,t,t+.05).c('tin',x,y,2.0 if big else 1.5,t+.05,t+.7).pin(name,x,y,t+.6,d); m.t(lab or name,*pol(r-2.4 if r>58 else r+2.4,a),t+.02,1.05,a+90 if 0 else a-90); return m
-# ------------------------------------------------------------------ 分电板（要打样）：弧形，弦长 <100 mm；借中层板的三颗螺钉压住
-PSB_A=(60.5,148.8); PSB_R=(49.6,68.2)
+# ------------------------------------------------------------------ 分电板（正式版）：外形、元件、焊点、印字都来自真实的板子设计（board.json，由 分电板/设计脚本/to_model.py 导出）；借中层板的三颗螺钉压住
+import json, os
+BD_=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'board.json'))); PSB_A=tuple(BD_['A']); PSB_R=tuple(BD_['R'])
+PADS_=dict(W1='VIN',W2='VIG',W3='VM',W4='VMG',W5='C1P',W6='C1G',W7='C3O',W8='C3OG',W9='E5',W10='EG',W11='A5',W12='AG',W13='C2O',W14='C2OG',W15='3V3',W16='RTX',W17='LPWM',W18='EN2',W19='EN3',W20='EN1',W21='SDA',W22='SCL',W23='TH1',W24='TH2',W25='O3',W26='OG',W27='OSCL',W28='OSDA',W29='NT1',W30='NT1G',W32='S15',W33='SG1',W34='S5',W35='SG2',W36='HSCL',W37='HSDA',W38='H3')
+BUCK_={'U1','L1','C1','C2','C3','C4','C5','C6','C7','C8','C9','C10','C11','R1','R2','R3','R4','R5'}                       # 板上那一小块 5V 降压，单独算一个模块，方便看它的温度
+def _put(m,q,T):
+    ref,mat,x,y,l,w,rot,z0,z1=q
+    if mat=='can': m.c('alu',x,y,l,T+z0,T+z1); m.p.append(('q','dark',x,y,1.5,4.6,round((math.degrees(math.atan2(y,x)))%360,2),T+z1,T+z1+.02,None))
+    else: m.p.append(('q',mat,x,y,l,w,rot,round(T+z0,3),round(T+z1,3),'chip' if ref=='U1' else None))
 def psb():
-    m=add(Mod('psb','弧形分电板',D,'要打样：入口保护 + 三路检测开关 + 灯控 + 排线座',8)); m.T=1.6; T=1.6
-    m.p.append(('a','pcb_navy',PSB_R[0],PSB_R[1],PSB_A[0],PSB_A[1],0,T,'pcb'))
-    m.k['cut']=[('c',58.0,135,9.6),('c',64.6,66,3.4),('c',64.6,114,3.4),('c',64.6,142,3.4),('s',55.4,90,7.0,14.6),('s',50.0,110,3.0,10.4)]     # 立柱、三颗螺钉孔、走线窗、排线缺口
-    m.k['keep']=[('c',64.6,66,7.2),('c',64.6,114,7.2),('c',64.6,142,7.2)]
-    a=110.0; q(m,'plastic_white',55.2,a,5.4,11.4,T,T+2.5,'zif'); q(m,'dark',52.9,a,1.3,11.0,T+1.2,T+2.55); q(m,'dark',52.35,a,.2,6.6,T+.6,T+1.0)
+    T=BD_['T']; m=add(Mod('psb','弧形分电板',D,'四层板，自己画的：保险 + 三路检测开关 + 板上 5V 降压 + 灯控 + 排线座',11)); m.T=T
+    m.p.append(('a','pcb_navy',PSB_R[0],PSB_R[1],PSB_A[0],PSB_A[1],0,T,'pcb')); m.k['cut']=[tuple(c) for c in BD_['cut']]; m.k['keep']=[('c',64.6,a,7.2) for a in(66,114,142)]
+    for q in BD_['parts']:
+        if q[0] not in BUCK_ and q[0]!='RT1': _put(m,q,T)
+    a=110.0
     for i,n in enumerate(('G2','V2','LED','TX','V1','G1')):       # 6 芯：地 5V 灯- 数据 5V 地；左右对称，插反也不短路
         x,y=pol(52.2,a); t=(i-2.5)*1.0; tx,ty=-math.sin(rad(a)),math.cos(rad(a)); m.pin('f'+n,x+t*tx,y+t*ty,T+.8,(-math.cos(rad(a)),-math.sin(rad(a)),0))
-    P=lambda n,r,an,lab=None,big=False: pad(m,n,r,an,lab,big=big)
-    # 入口 15V（从走线窗上来）：保险 → 瞬态管 → 100µF
-    P('VIN',61.0,86.4,'15V',True); P('VIG',61.0,93.2,'GND',True); q(m,'fuse',65.6,82.0,3.4,6.6,T,T+1.4,'fuse'); q(m,'chip',65.6,90.0,2.7,4.4,T,T+2.2,'tvs')
-    P('VM',61.4,99.4,'VM'); P('VMG',61.4,102.4,'GND'); q(m,'fuse',65.7,99.6,2.4,4.4,T,T+1.1,'ptc'); q(m,'chip',65.4,105.6,2.8,1.4,T,T+1.1,'qled'); q(m,'ceramic',61.6,106.4,.8,1.6,T,T+.5)
-    x,y=pol(62.6,122.4); m.ecap(x,y,8.0,6.2); x,y=pol(62.8,75.6); m.ecap(x,y,8.0,6.2); x,y=pol(64.5,129.8); m.ecap(x,y,6.3,5.4)
-    # 逐口检测（INA3221 + 三只 0.05Ω）、q1=C1 高边开关、q3/lim=C3/C2 各一只限流开关（短路时只关自己那一路）
-    q(m,'chip',56.4,100.4,4.0,4.0,T,T+.9,'ina')
-    q(m,'shunt',51.8,119.2,3.0,3.2,T,T+.7,'sh1'); q(m,'chip',55.8,119.2,3.0,3.2,T,T+1.1,'q1'); q(m,'shunt',51.8,123.4,3.0,3.2,T,T+.7,'sh3'); q(m,'chip',55.8,123.4,1.6,2.9,T,T+1.1,'q3'); q(m,'shunt',51.9,128.4,3.0,3.6,T,T+.7,'sh2'); q(m,'chip',55.6,127.4,1.6,2.9,T,T+1.1,'lim')
-    # 右头：给三个口、主控、功放的功率焊点
-    for n,r,an,l in (('C1P',51.0,62.4,'C1+'),('C1G',53.7,62.4,'GND'),('C3O',56.4,62.4,'C3+'),('C3OG',59.1,62.4,'GND'),('C2O',51.0,65.4,'C2+'),('C2OG',53.7,65.4,'GND'),('E5',56.4,65.3,'5V'),('EG',59.1,65.3,'GND'),('A5',51.0,68.4,'5V'),('AG',53.7,68.3,'GND')): P(n,r,an,l)
-    # 信号焊点两排 + 屏、测温头
-    for i,n in enumerate(('3V3','RTX','LPWM','EN2','EN3')): P(n,50.9,71.6+2.9*i,n)
-    for i,n in enumerate(('EN1','SDA','SCL','TH1','TH2')): P(n,53.5,70.7+2.66*i,n)
-    for i,n in enumerate(('O3','OG','OSCL','OSDA')): P(n,56.4,70.6+2.65*i,('3V3','GND','SCL','SDA')[i])
-    P('NT1',59.0,81.4,'NTC') if False else P('NT1',56.4,81.4,'NTC'); P('NT1G',59.2,82.0,'GND')
-    P('HSCL',50.8,90.0,'SCL'); P('HSDA',50.8,93.2,'SDA'); P('H3',50.8,96.4,'3V3'); P('NT2',51.0,143.2,'NTC2'); P('NT2G',51.0,140.4,'GND')
-    # 左头：降压板
-    P('B5P',53.6,146.7,'15V',True); P('B5G',57.0,146.9,'GND',True); P('5VIG',60.4,147.1,'GND',True); P('5VI',64.0,147.2,'5V入',True)
-    m.t('栖眠 分电板',*pol(51.2,134.6),T+.02,1.1,134.6-90); m.heat={'sh1':.12,'sh2':.12,'sh3':.12,'q1':.1,'q3':.1,'qled':.02,'pcb':.42}
-    return m
+    for ref,net,x,y,rot,kind,_ in BD_['pads']:
+        n=PADS_[ref]; th=kind in('W_TH','W_TG'); sq=kind in('W_TG','W_SG'); w,h=(1.9,1.9) if th else (1.7,1.1 if kind=='W_SS' else 1.5); m.p.append(('q','gold',x,y,w,h,rot,T,T+.05,None)) if sq or not th else m.c('gold',x,y,1.9,T,T+.05)
+        if ref in('W32','W33','W34','W35'): m.c('dark',x,y,1.1,T+.05,T+.06); continue                                      # 备用孔，平时空着
+        m.p.append(('q','tin',x,y,w-.4,h-.4,rot,T+.05,T+.65,None)); m.pin(n,x,y,T+.6,(0,0,1))
+        if th: m.c('tin',x,y,1.5,-.7,0)                                                                                     # 过孔背面的焊锡，板底离中层板只有 1 mm，露头不超过 0.8
+    for t,x,y,h,r in BD_['txt']: m.t(t,x,y,T+.02,1.05*h/.8 if h<1 else h*1.1,r)
+    m.heat={'pcb':1.0}; return m
 psb()
+m=add(Mod('bk5','5V 降压（在分电板上）',D,'TPS56836 + 3.3 µH 电感，15V 转 5.1V',3)); m.T=BD_['T']
+for q_ in BD_['parts']:
+    if q_[0] in BUCK_: _put(m,q_,m.T)
+m.heat={'chip':1.0}
+U1_=Mod('u1','降压芯片',D,'TPS56836',.1); U1_.T=BD_['T']; [_put(U1_,q_,U1_.T) for q_ in BD_['parts'] if q_[0]=='U1']           # 发热计算要单独知道芯片在哪
+m=add(Mod('ntcb','板上测温电阻 RT1',D,'10k 3435，焊在降压芯片旁边',.1)); m.T=BD_['T']
+for q_ in BD_['parts']:
+    if q_[0]=='RT1': _put(m,q_,m.T)
 # ------------------------------------------------------------------ 灯带四段（9.5 宽，5V 假设；22 颗）；局部 x 沿灯带，y 沿宽度，z 朝亮面
 LEDW=[min(50.0,math.sqrt(55.5**2-(abs(z)+4.75)**2)) for z in MC.LED_ROWS]
 for i,w in enumerate(LEDW):
@@ -56,7 +56,6 @@ def hs(key,title):
     m.b('silpad',-7,7,-7,7,6.0,7.0,'padt'); return m
 hs('hs1','C1 散热片'); hs('hs3','C3 散热片')
 m=add(Mod('ntc','测温头 NTC 10k',B,'环氧小黑头 3435',.3)); m.T=0; m.c('chip',0,0,2.4,0,2.6,'bead').pin('a',-.6,0,2.6,(0,0,1)).pin('b',.6,0,2.6,(0,0,1))
-m=add(Mod('ntcb','降压板测温头 NTC 10k',B,'环氧小黑头 3435',.3)); m.T=0; m.c('chip',0,0,2.4,0,2.6,'bead').pin('a',-.6,0,2.6,(0,0,1)).pin('b',.6,0,2.6,(0,0,1))
 esp_joints(wires.W)                                                                          # 主控针脚：热缩管、出线方向（样机在 proto.py 里换成自己的）
 # ------------------------------------------------------------------ 位置
 def T(x,y,z,rz=0,flip=False,rx=None):
@@ -72,12 +71,12 @@ def place(rev=2,dy_radar=None):
     if rev<2:
         f=-65.6; W['esp']=T(36,0,13.7); W['spk']=T(-33.4,0,4.5); W['mic']=T(18,-34,5.0); W['amp0']=ringpos(57.9,7.5,24.2,True); W['bk5']=ringpos(58.0,-18.5,24.7,False); W['enc']=T(0,0,7.35)
     else:
-        f=-MOUTH; W['esp']=T(*MC.ESP_C); W['spk']=T(-33.4,2.3,4.5); W['mic']=T(*MC.MIC,5.0); r,a=MC.AMP_POS; W['amp']=T(*pol(r,a),24.7,a); r,a=MC.BK_POS; W['bk5']=T(*pol(r,a),24.7,a); W['enc']=T(0,0,8.15,90)
+        f=-MOUTH; W['esp']=T(*MC.ESP_C); W['spk']=T(-33.4,2.3,4.5); W['mic']=T(*MC.MIC,5.0); r,a=MC.AMP_POS; W['amp']=T(*pol(r,a),24.7,a); W['bk5']=T(0,0,25.0); W['enc']=T(0,0,8.15,90)
     W['pd1']=T(-17,f+16.0,Pz-3.2); W.update(pd3=T(17,f+16.0,Pz-3.2)) if rev<2 else W.update(c3=T(17,f+10.75,Pz+3.2,flip=True)); W['c2']=T(0,f+10.75,Pz+3.2,flip=True); W['pdin']=T(0,-f-12.25,Pz+3.2,flip=True)
     W['foc']=T(*MC.FOC); W['mots']=T(0,0,16.5); W['motr']=T(0,0,16.5); W['psb']=T(0,0,25.0)
     zo=MC.P['oled_z']; W['oled']=L([(1,0,0),(0,0,1),(0,-1,0)],(0,-67.7,zo)) if rev<2 else L([(-1,0,0),(0,0,-1),(0,-1,0)],(0,-67.7,zo))
     W['hs1']=T(-17,-48.0,Pz-3.2-7.0); W['ntc']=T(-8.7,-48.0,11.1)
-    if rev>1: W['ntcb']=W['bk5']@T(-5,3,2.72)
+    if rev>1: W['ntcb']=T(0,0,25.0)
     b=mf@L([(-1,0,0),(0,0,1),(0,1,0)],(0,4.2+dy_radar,-7.0)); W['rbase']=b; W['ld']=b@T(2.9,29.7,1.6+8.5+2.0)
     W['fpcm']=mf@L([(-1,0,0),(0,0,1),(0,1,0)],(33.4,2.7,1.5))
     for i,z in enumerate(MC.LED_ROWS): W[f'led{i+1}']=mf@L([(1,0,0),(0,0,1),(0,-1,0)],(0,-1.2,z))

@@ -1,4 +1,4 @@
-"""整机电路网：72 根线按真实长度算电阻 + 6 芯软排线 + 分电板内部 + 各模块负载。节点法求稳态；同一张网加电容求瞬态"""
+"""整机电路网：66 根线按真实长度算电阻 + 6 芯软排线 + 分电板内部 + 各模块负载。节点法求稳态；同一张网加电容求瞬态"""
 import json, math, numpy as np, wires
 RT={int(k):v for k,v in json.load(open('out/routes.json')).items()}
 SPARE=lambda w: 70 if ('esp.' in w['a']+w['b'] or 'foc.' in w['a']+w['b'] or 'mic.' in w['a']+w['b'] or 'spk.' in w['a']+w['b']) else 15             # 跨底盖的线多留 70 mm，好让底盖翻开；其余留 15
@@ -61,7 +61,7 @@ def build(load,adapter=(15.0,3.0),eta5=.90,pd_eta=.92,cable=R_CAB,manual=None):
     n=Net(); V,Il=adapter; n.v('ad+','0',V,.02); n.r('ad+','pdin.V+',cable+.02,'cable'); n.r('0','pdin.G',cable+.02,'cable')
     for w in wires.W:
         if w['pk'] and w['pk']>=.02: n.r(w['a'],w['b'],rwire(w),w['id'])
-    for a,b,r in (('psb.VIN','V15',.028),('psb.VIG','PG',.001),('V15','psb.VM',.25),('psb.VMG','PG',.001),('V15','psb.C1P',.07),('psb.C1G','PG',.001),('V15','psb.B5P',.002),('psb.B5G','PG',.001),('psb.5VI','V5',.001),('psb.5VIG','PG',.001),('V5','psb.E5',.002),('psb.EG','PG',.001),('V5','psb.A5',.002),('psb.AG','PG',.001),('V5','psb.C2O',.11),('psb.C2OG','PG',.001),('V5','psb.C3O',.11),('psb.C3OG','PG',.001),('V5','M5',.07),('bk5.GND','bk5.GNDo',.001)): n.r(a,b,r)
+    for a,b,r in (('psb.VIN','V15',.028),('psb.VIG','PG',.001),('V15','psb.VM',.25),('psb.VMG','PG',.001),('V15','psb.C1P',.085),('psb.C1G','PG',.001),('V15','bk5.VIN',.004),('bk5.GND','PG',.001),('bk5.VOUT','V5',.003),('bk5.GNDo','PG',.001),('V5','psb.E5',.002),('psb.EG','PG',.001),('V5','psb.A5',.002),('psb.AG','PG',.001),('V5','psb.C2O',.14),('psb.C2OG','PG',.001),('V5','psb.C3O',.14),('psb.C3OG','PG',.001),('V5','M5',.09)): n.r(a,b,r)
     for a,b in (('M5','fpcm.V1'),('M5','fpcm.V2'),('PG','fpcm.G1'),('PG','fpcm.G2')): n.r(a,b,R_FFC,'ffc')
     n.r('LS','fpcm.LED',R_FFC,'ffc'); n.r('LS','PG',.03); n.r('fpcm.V1','fpcm.V2',.002); n.r('fpcm.G1','fpcm.G2',.002)
     n.v('bk5.VOUT','bk5.GNDo',5.08,.012,5.5); i5=load.get('esp',0)+load.get('radar',0)+load.get('led',0)+load.get('amp',0)+load.get('c2',0)+load.get('c3',0)

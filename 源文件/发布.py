@@ -16,6 +16,8 @@ shutil.copy(D/'掬月-整机仿真.html',PV/'moon.html')
 s=(D/'样机/样机焊接图.html').read_text(encoding='utf-8'); s=rep(s,'样机走线-三维.html','wiring.html'); s=rep(s,'<nav class="nav"><div>','<nav class="nav"><div><a href="./">首页</a>',1)
 s=rep(s,'其余照“说明-先看.txt”第六节装。','其余照<a href="files/assembly.txt">装配顺序</a>来。',1); s=rep(s,'见“物料清单.csv”','见<a href="files/parts.csv">正式版物料清单</a>',1); (PV/'solder.html').write_text(s,encoding='utf-8')
 w=(D/'样机/样机走线-三维.html').read_text(encoding='utf-8'); w=rep(w,'href="样机焊接图.html"','href="solder.html"',1); (PV/'wiring.html').write_text(w,encoding='utf-8')
+b=(D/'分电板/分电板-下单和焊接.html').read_text(encoding='utf-8'); b=rep(b,'<nav class="nav"><div>','<nav class="nav"><div><a href="./">首页</a>',1); b=rep(b,'<h3>怎么传文件</h3>','<h3>怎么传文件</h3><p>要传的三个文件在设计文件夹的“分电板”里，这个网页上没放。</p>',1)      # 打板文件、原理图、工程只放私有仓库
+b=re.sub(r'<footer>.*?</footer>','<footer>原理图和嘉立创EDA 工程在设计文件夹的“分电板”里，这个网页上没放。</footer>',b,count=1); (PV/'board.html').write_text(b,encoding='utf-8')
 for a,b in(('样机/样机焊接图-打印版.pdf','solder.pdf'),('样机/样机接线表.csv','wires.csv'),('样机/样机模块清单.csv','modules.csv'),('物料清单.csv','parts.csv')): shutil.copy(D/a,PV/'files'/b)
 t=(D/'说明-先看.txt').read_text(encoding='utf-8'); i,j=t.index('六、装的顺序'),t.index('七、程序里要加的保护'); a=t[i:j].strip().replace('六、装的顺序','掬月装配顺序（正式版写法；做样机时，分电板换成洞洞板，见焊接图第 9 步）')
 (PV/'files/assembly.txt').write_text('\ufeff'+a+'\n',encoding='utf-8'); shutil.copy(R/'view/THREE-LICENSE.txt',PV/'files/three-js-license.txt')      # 别放根目录，GitHub 会当成整个仓库的许可
@@ -32,6 +34,7 @@ README=f"""# 掬月 · 栖眠床头机
 - [整机仿真]({URL}moon.html)：剖开、拆开、看电怎么走，也能拔电源、盖被子试一试
 - [样机焊接图]({URL}solder.html)：洞洞板正反面、主控 26 根线怎么焊、九步焊接、每步量什么
 - [样机三维走线]({URL}wiring.html)：点一根线，看两头焊哪、剪多长
+- [正式分电板]({URL}board.html)：板子正反面、怎么下单、第一次怎么通电、33 根线焊哪。画好了，还没打样
 - [焊接图打印版 PDF](files/solder.pdf) · [样机接线表](files/wires.csv) · [样机模块清单](files/modules.csv) · [正式版物料清单](files/parts.csv)
 
 > 现在全是电脑模拟，还没有打印、焊接和实测。页面里的人和睡眠数据是编的样例，不是真人记录。
@@ -56,7 +59,7 @@ README=f"""# 掬月 · 栖眠床头机
 """
 (PV/'README.md').write_text(README,encoding='utf-8')
 ICON='<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2712%27 r=%2710%27 fill=%27%23f7e3b8%27/%3E%3Cpath d=%27M2 18h28c0 7-6 12-14 12S2 25 2 18z%27 fill=%27%23a87f58%27/%3E%3C/svg%3E">'
-for f in('index.html','moon.html','solder.html','wiring.html'): q=PV/f; q.write_text(rep(q.read_text(encoding='utf-8'),'<meta charset="utf-8">','<meta charset="utf-8">'+ICON,1),encoding='utf-8')
+for f in('index.html','moon.html','solder.html','wiring.html','board.html'): q=PV/f; q.write_text(rep(q.read_text(encoding='utf-8'),'<meta charset="utf-8">','<meta charset="utf-8">'+ICON,1),encoding='utf-8')
 # ---------------------------------------------------------------- 私有：整套设计文件，去掉这台电脑的路径
 for q in D.iterdir():
     if q.name in('.DS_Store',): continue
@@ -74,8 +77,9 @@ bad=[str(q) for p in(PV,PJ) for q in p.rglob('*') if q.is_file() and '.git/' not
 | 在哪 | 是什么 |
 |---|---|
 | `样机/` | 洞洞板焊接图（网页和 PDF）、三维走线、接线表、模块清单 |
+| `分电板/` | 正式版的分电板（5V 降压在板上）：下单和焊接说明、打板文件、元件清单、贴片坐标、原理图、嘉立创工程。还没下单，没通过电 |
 | `掬月-整机仿真.html` | 正式版整机仿真，下载后用浏览器打开 |
-| `接线表.csv` `物料清单.csv` | 正式版的 74 根线和全部物料 |
+| `接线表.csv` `物料清单.csv` | 正式版的 68 根线和全部物料 |
 | `打印/` | 两个 P2S 工程文件和单个 STL |
 | `模型/` | 整机 STEP |
 | `图片/` `检查记录/` | 截图；干涉、走线、仿真、样机核对的原始输出 |

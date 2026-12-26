@@ -9,7 +9,7 @@ class Net{
   d(a,b){return this.v(a)-this.v(b);}
   solve(L,sw,ad){                                                                            // L: 各负载；sw: 开关状态；ad: 充电头 {V,on}
     const N=this.N,W=N+1,G=this.G,ix=this.ix;let E5=5.08;
-    const ro={ptc:sw.ptcHot?400:(sw.mot===false?1e8:.25),sw1:sw.c1?.07:1e8,sw2:sw.c2?.11:1e8,sw3:sw.c3?.11:1e8,led:.03,ffcV1:sw.ffcCut?1e8:null};
+    const ro={ptc:sw.ptcHot?400:(sw.mot===false?1e8:.25),sw1:sw.c1?.085:1e8,sw2:sw.c2?.14:1e8,sw3:sw.c3?.14:1e8,led:.03,ffcV1:sw.ffcCut?1e8:null};
     for(let pass=0;pass<3;pass++){
       for(let it=0;it<9;it++){
         G.fill(0);for(let i=0;i<N;i++)G[i*W+i]=1e-6;
@@ -42,8 +42,8 @@ class Heat{
 /* ---------------------------------------------------------------- 整夜脚本（分钟，从 22:30 起） */
 const NIGHT={bed:[[15,312],[320,531]],moves:[48,71,95,133,170,221,254,290,311.7,320.5,361,402,447,489,530],snore:[[100,128],[265,288]],lampFade:[30,60],turnDark:32,noise:[16,90],sunrise:[510,530],turnLit:508,alarm:530,end:540,plug:{phone:2,watch:3,buds:4}};
 const ADAPT={std:{V:15,I:3,name:'45W 充电头（15V 3A）'},w20:{V:9,I:2.22,name:'20W 手机充电头（只有 9V）'},v5:{V:5,I:2,name:'老式 5V 2A 充电头'}};
-const FINAL={name:'final',eta1:.95,eta5:.93,ntc:true,budget:true,limit3:true,unknown:true,buffer:true,stall:true,holdOff:true,absEnc:true,pulldown:true,time:true,noiseShape:true,encCheck:true,wdt:true,drain:true,ledCap:true,stallW:1.3,quiet:true,hint:true};
-const DRAFT={name:'draft',eta1:.95,eta5:.93,ntc:false,budget:false,limit3:false,unknown:false,buffer:false,stall:false,holdOff:false,absEnc:false,pulldown:false,time:false,noiseShape:false,encCheck:false,wdt:false,drain:false,ledCap:false,stallW:5,quiet:false,hint:false};
+const FINAL={name:'final',eta1:.95,eta5:.94,ntc:true,budget:true,limit3:true,unknown:true,buffer:true,stall:true,holdOff:true,absEnc:true,pulldown:true,time:true,noiseShape:true,encCheck:true,wdt:true,drain:true,ledCap:true,stallW:1.3,quiet:true,hint:true};
+const DRAFT={name:'draft',eta1:.95,eta5:.94,ntc:false,budget:false,limit3:false,unknown:false,buffer:false,stall:false,holdOff:false,absEnc:false,pulldown:false,time:false,noiseShape:false,encCheck:false,wdt:false,drain:false,ledCap:false,stallW:5,quiet:false,hint:false};
 const hhmm=s=>{let m=Math.floor(s/60)+22*60+30;m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
 class Sim{
   constructor(D,o){o=o||{};this.D=D;this.P=Object.assign({},o.policy==='draft'?DRAFT:FINAL,o.tweak||{});this.script=o.script!==false;this.net=new Net(D);this.heat=new Heat(D.heat);this.t=0;this.rng=1234567;
@@ -84,9 +84,9 @@ class Sim{
       else{const w2=this._want('watch'),w3=this._want('buds'),w1=this._want('phone');if(c2){if(left>=Math.min(w2,7.5)/.9)left-=Math.min(w2,7.5)/.9;else c2=false;}if(c3){if(left>=Math.min(w3,7.5)/.9)left-=Math.min(w3,7.5)/.9;else c3=false;}if(c1&&left<20/.95){c1=false;c.disabled='充电头功率不够：C1 先不供电';}else if(c.disabled.startsWith('充电头'))c.disabled='';}}
     else if(v<8)motOK=false;
     /* 温度保护 */
-    const T1=this.heat.T('@ntc',this.env.Ta),T2=this.heat.T('@bk5',this.env.Ta);
+    const T1=this.heat.T('@ntc',this.env.Ta),T2=this.heat.T('@ntcb',this.env.Ta);
     if(P.ntc){if(!c.c1cut&&T1>=60&&c1){c.c1cut=true;c.ntcOff=t;this.k.c1cuts++;this.say('C1 旁边到 60 °C，先断开 C1','g');}else if(c.c1cut&&T1<=46&&t-c.ntcOff>=1200&&this._again('c1n')){c.c1cut=false;this.say('C1 凉下来了，恢复供电');this._wake('手机重新接通，响了一声');}
-      if(!c.bkcut&&T2>=70&&(c2||c3)){c.bkcut=true;c.bkOff=t;this.k.bkcuts++;this.say('5V 降压板到 70 °C，先断开 C2、C3','g');}else if(c.bkcut&&T2<=54&&t-c.bkOff>=1200&&this._again('bkn')){c.bkcut=false;this.say('降压板凉了，C2、C3 恢复');}
+      if(!c.bkcut&&T2>=65&&(c2||c3)){c.bkcut=true;c.bkOff=t;this.k.bkcuts++;this.say('5V 降压旁边到 65 °C，先断开 C2、C3','g');}else if(c.bkcut&&T2<=52&&t-c.bkOff>=1200&&this._again('bkn')){c.bkcut=false;this.say('5V 降压凉了，C2、C3 恢复');}
       if(c.c1cut)c1=false;if(c.bkcut)c2=c3=false;}
     if(this.f.c3short&&c3){if(P.limit3){if(!c.sc){c.sc=true;this.say('C3 限流开关动作，只关 C3，别的不受影响','g');}c3=false;}}else if(!this.f.c3short)c.sc=false;
     c.c1=c1;c.c2=c2;c.c3=c3;c.motOK=motOK;
@@ -140,7 +140,7 @@ class Sim{
     if(this.script){const mn=this.t/60;for(const k in NIGHT.plug)if(mn>=NIGHT.plug[k]&&!this['_p'+k]){this['_p'+k]=true;u[k]=true;this.say({phone:'手机插上 C1',watch:'手表插上 C2',buds:'耳机插上 C3'}[k]);}}
     const w1=on&&c.c1?this._want('phone'):0,w2=on&&c.c2?this._want('watch'):0,w3=on&&c.c3?this._want('buds'):0,led=on?(c.flash>0?1:(c.hang&&!P.pulldown?c.led:(c.hang?0:c.led))):0,n=this.noiseOn(),al=c.alarmDone&&this.t<NIGHT.end*60&&this.script?.45:0;
     if(on){if(c.c1)this.chg.phone+=dt/60;if(c.c2)this.chg.watch+=dt/60;if(c.c3)this.chg.buds+=dt/60;}
-    const L={eta1:bad?.90:P.eta1,eta5:bad?.88:P.eta5,esp:on?(c.up?.12:.08):0,radar:on?.14:0,led:led*.4,amp:on?.012+(c.up?.33*Math.pow(Math.max(n,al),1.3):0):0,c1:w1,c2:w2/5,c3:(this.f.c3short&&c.c3)?(P.limit3?0:9):w3/5,mot:this.m.pw};this.Lnow=L;this.ledNow=led;
+    const L={eta1:bad?.90:P.eta1,eta5:bad?.91:P.eta5,esp:on?(c.up?.12:.08):0,radar:on?.14:0,led:led*.4,amp:on?.012+(c.up?.33*Math.pow(Math.max(n,al),1.3):0):0,c1:w1,c2:w2/5,c3:(this.f.c3short&&c.c3)?(P.limit3?0:9):w3/5,mot:this.m.pw};this.Lnow=L;this.ledNow=led;
     const sw={c1:c.c1,c2:c.c2,c3:c.c3,mot:on,ffcCut:!!this.f.ffc,ptcHot:false};const key=[L.esp,L.radar,L.led,L.amp,L.c1/10,L.c2,L.c3,L.mot/10,on?1:0,sw.c1,sw.c2,sw.c3,sw.ffcCut,A.V,L.eta1,L.eta5];this.age+=dt;
     if(this.age>120||!this.key||key.some((x,i)=>typeof x==='number'?Math.abs(x-this.key[i])>.004:x!==this.key[i])){this.net.solve(L,sw,{V:A.V,on});this.key=key;this.age=0;}
     const I=this.net.Iin,ve=on?this.net.d('esp.5Vin','esp.GND'):0;this.Pin=I*A.V;this.Iin=I;this.Vesp=ve;this.V15=on?this.net.d('V15','PG'):0;this.V5=on?this.net.d('V5','PG'):0;this.Vrad=on?this.net.d('rbase.J17_5V','rbase.J17_GND'):0;
@@ -148,7 +148,7 @@ class Sim{
     if(on&&c.up&&(I>A.I*1.15||ve<4.35)){this.k.trips++;if(this.k.trips<=3||this.k.trips%50===0)this.say(I>A.I*1.15?'电流超过充电头能给的，充电头断电重来（第 '+this.k.trips+' 次）':'主控电压只剩 '+ve.toFixed(2)+'V，重启（第 '+this.k.trips+' 次）','b');this._boot('掉电');this.age=1e9;}
     if(on){this.wh[0]+=w1*dt/3600;this.wh[1]+=w2*dt/3600;this.wh[2]+=w3*dt/3600;this.k.wh+=this.Pin*dt/3600;}
     const i5=L.esp+L.radar+L.led+L.amp+L.c2+L.c3,pin=this.Pin||0,q=A.V/15;
-    this.Q=on?{pd1:L.c1*(1/L.eta1-1)+(L.c1?.06:.02),bk5:i5*5*(1/L.eta5-1)+.05,psb:.05+(pin/15/q)**2*.03+(L.c1/15)**2*.08+(L.c2**2+L.c3**2)*.11,pdin:(pin/15/q)**2*.04+.03,esp:L.esp*5,amp:L.amp*5*.12+.02,foc:.05+L.mot*.12,mots:L.mot*.88,radar:L.radar*5,led:L.led*5}:{};
+    this.Q=on?{pd1:L.c1*(1/L.eta1-1)+(L.c1?.06:.02),bk5:i5*5*(1/L.eta5-1)+.05,psb:.05+(pin/15/q)**2*.03+(L.c1/15)**2*.085+(L.c2**2+L.c3**2)*.14,pdin:(pin/15/q)**2*.04+.03,esp:L.esp*5,amp:L.amp*5*.12+.02,foc:.05+L.mot*.12,mots:L.mot*.88,radar:L.radar*5,led:L.led*5}:{};
     this.heat.step(this.Q,dt,!!this.f.blanket);}
   _tick(dt){this._person(dt);this._logic(dt);this._motor(dt);this._elec(dt);this.t+=dt;
     if(this.t>=this.nextRec){this.nextRec=this.t+60;const T=k=>this.heat.T(k,this.env.Ta),h={t:this.t,P:this.Pin||0,c1:T('@pd1'),bk:T('@bk5'),shell:T('外壳摸到'),tray:T('charger_tray'),mid:T('midplate'),bowl:T('bowl'),part:T('partition'),rad:T('@radar'),mot:T('@mots'),br:T('bracket'),st:this.r.state,hr:this.r.hr,brt:this.r.br,led:this.ledNow||0,th:this.m.th,v5:this.Vesp||0};this.hist.push(h);if(this.hist.length>1500)this.hist.shift();for(const k of['c1','bk','shell','tray','mid','bowl','part','rad','mot','br'])this.k.maxT[k]=Math.max(this.k.maxT[k]||0,h[k]);}}

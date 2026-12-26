@@ -1,4 +1,4 @@
-"""读回 STEP：①外壳零件和打印网格比表面 ②25 个模块的实体个数、位置大小和展示页数据比 ③74 根电线的名字、位置和走线结果比"""
+"""读回 STEP：①外壳零件和打印网格比表面 ②25 个模块的实体个数、位置大小和展示页数据比 ③68 根电线的名字、位置和走线结果比"""
 import sys, json, re, numpy as np, os
 sys.path.insert(0, '../build'); os.chdir(os.path.dirname(os.path.abspath(__file__)) or '.')
 HERE = os.getcwd(); F = os.path.abspath(sys.argv[1]); os.chdir('../build')

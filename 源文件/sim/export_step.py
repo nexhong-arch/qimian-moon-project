@@ -1,4 +1,4 @@
-"""导出整机 STEP：打印件（精确曲面）+ 25 个电子模块（真实尺寸的方块/圆柱）+ 74 根电线（按走线结果扫成圆管）+ 软排线 + 螺钉。月亮停在 0°。
+"""导出整机 STEP：打印件（精确曲面）+ 25 个电子模块（真实尺寸的方块/圆柱）+ 68 根电线（按走线结果扫成圆管）+ 软排线 + 螺钉。月亮停在 0°。
 在 sim 文件夹里运行：python export_step.py <输出.step>"""
 import sys, time, json, re, math, numpy as np
 from pathlib import Path

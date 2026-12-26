@@ -2,6 +2,7 @@
 # 改完尺寸或接线后跑这个：零件 → 检查 → 走线 → 发热和五轮仿真 → 打印文件 → 装配模型 → 展示页 → 接线表。约 4 分钟（10 核的 Mac）。
 #   尺寸：build/moon_cad.py 开头的 P      模块外形：sim/modules.py      模块摆哪：sim/layout.py      每根线接哪：sim/wires.py
 #   主控针脚上的热缩管、往哪边出线（正式版和样机共用）：sim/modules.py 的 esp_joints
+#   分电板：电路和板子在嘉立创EDA 专业版的工程里改（“分电板”文件夹有备份），这里的 sim/board.json 是它的外形、元件块和焊盘位置；改完板子要重新导出打板文件，再跑 board/检查/查打板文件.py
 #   样机（洞洞板版）的孔位、保险、线和小板位置：sim/proto.py，主控针脚图：sim/proto_esp.py，文字：sim/proto_text.py
 # Python 环境（这台 Mac 的 uv 缓存里都有，可以离线装；别的电脑去掉 --offline）：
 #   uv venv --offline --python 3.12 ~/moon-env
@@ -61,7 +62,8 @@ echo "5/5 展示页、装配模型、接线表"
 go view 展示页 $PY build.py index.html $OUT/掬月-整机仿真.html
 go sim 装配模型 zsh -c "$PY:q export_step.py ${OUT:q}/栖眠-掬月-装配.step && $PY:q check_step.py ${OUT:q}/栖眠-掬月-装配.step"
 go sim 表格 $PY tables.py $OUT
+go sim 分电板页 $PY board_page.py $OUT/分电板
 go sim 样机 zsh -c "$PY:q proto.py && $PY:q proto_route.py && $PY:q proto_check.py && $PY:q proto_esp.py && $PY:q proto_geo.py && $PY:q proto_page.py ${OUT:q}/样机 && cd ../view && $PY:q build.py proto3d.html ${OUT:q}/样机/样机走线-三维.html"
 fin
 cp print/1-碗和内部件-PETG.3mf print/2-月亮-PLA.3mf $OUT/
-echo "好了，都在“结果”文件夹里。切片再查一遍：print/切片检查.sh；页面再测一遍：view/页面测试.sh"
+echo "好了，都在“结果”文件夹里。切片再查一遍：print/切片检查.sh；页面再测一遍：view/页面测试.sh；打板文件再查一遍：board/检查/查打板文件.py"

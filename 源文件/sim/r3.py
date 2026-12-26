@@ -1,18 +1,18 @@
 """红蓝第 3 轮：发热。功率 → 每个热源的损耗 → 叠加温升场"""
 import json, math, sys, numpy as np
-ETA=.95; ETA5=.93                                                                       # 快充小板、5V 降压板的效率（采购要求；买来要量）
+ETA=.95; ETA5=.94                                                                       # 快充小板按偏差的估；板上 5V 降压：芯片手册 500 kHz 效率曲线折到 15V，加上这颗电感的内阻、发烫后电阻变大和 15% 余量，约等于 94%。做出来都要量
 def P(c1=0,c2=0,c3=0,led=0,amp=.10,mot=0,esp=.12,radar=.14):                    # c1/c2/c3/led/mot: W；amp/esp/radar: A@5V
     i5=esp+radar+led/5+amp+(c2+c3)/5; pin=c1/ETA+i5*5/ETA5+mot+.1
-    return dict(pd1=c1*(1/ETA-1)+(.06 if c1 else .02),bk5=i5*5*(1/ETA5-1)+.05,psb=.05+(pin/15)**2*.03+(c1/15)**2*.08+((c2/5)**2+(c3/5)**2)*.11,pdin=(pin/15)**2*.04+.03,esp=esp*5,amp=amp*5*.12+.02,foc=.05+mot*.12,mots=mot*.88,radar=radar*5,led=led)
-WORST={'充电':P(c1=20,c2=5,c3=2.5),'灯':P(led=2),'电机':P(mot=5),'只充 C1':P(c1=20),'只充 C2C3':P(c2=7.5,c3=7.5),'三口顶格':P(c1=20,c2=7.5,c3=7.5,led=1.2,amp=.2),'只监测':P(),'5V 口+灯+电机':P(c1=5,c2=7.5,c3=7.5,led=2,amp=.2,mot=1.3),'全开+电机':P(c1=20,c2=7.5,c3=7.5,led=1.2,amp=.2,mot=1.3),'灯+电机':P(led=2,mot=1.3)}          # 每种用法最热的地方不一样，监测点要都盯住
+    return dict(pd1=c1*(1/ETA-1)+(.06 if c1 else .02),bk5=i5*5*(1/ETA5-1)+.05,psb=.05+(pin/15)**2*.03+(c1/15)**2*.085+((c2/5)**2+(c3/5)**2)*.14,pdin=(pin/15)**2*.04+.03,esp=esp*5,amp=amp*5*.12+.02,foc=.05+mot*.12,mots=mot*.88,radar=radar*5,led=led)
+WORST={'充电':P(c1=20,c2=5,c3=2.5),'灯':P(led=2),'电机':P(mot=5),'只充 C1':P(c1=20),'只充 C2C3':P(c2=7.5,c3=7.5),'三口顶格':P(c1=20,c2=7.5,c3=7.5,led=1.2,amp=.2),'只监测':P(),'5V 口+灯+电机':P(c1=5,c2=7.5,c3=7.5,led=2,amp=.2,mot=1.3),'全开+电机':P(c1=20,c2=7.5,c3=7.5,led=1.2,amp=.2,mot=1.3),'灯+电机':P(led=2,mot=1.3),'C1 一半+C3+电机':P(c1=10,c3=5,amp=.2,mot=1.3)}          # 每种用法最热的地方不一样，监测点要都盯住
 def lin(t,pts): return float(np.interp(t,[p[0] for p in pts],[p[1] for p in pts]))
 PHONE=[(0,19),(30,19),(50,9),(90,3),(120,1),(150,.4),(600,.4)]; WATCH=[(0,5),(30,5),(75,2),(90,.3),(600,.3)]; BUDS=[(0,2.5),(30,2.5),(60,.5),(70,.1),(600,.1)]      # 分钟, W
 def night(t): return P(c1=lin(t,PHONE),c2=lin(t,WATCH),c3=lin(t,BUDS),led=lin(t,[(0,1.0),(30,1.0),(45,0)]),amp=lin(t,[(0,.2),(60,.2),(75,.1)]))
 class Heat:
     def __init__(s,tag):
         D=np.load(f'out/heat_{tag}.npz'); s.S=list(D['S']); s.n=list(D['mname']); s.TS=np.r_[0,D['TS']]; s.TR=np.concatenate([np.zeros((len(s.S),1,len(s.n))),D['TR']],1); s.ST=D['ST']; s.TR=np.minimum(s.TR,s.ST[:,None,:]); s.m=np.array([D['F_'+k].max() for k in s.S]); s.pw=3 if tag[0]=='b' else 2
-        from scipy.optimize import nnls                                          # 每条升温曲线拆成 5 个时间常数，方便长时间推演，也给网页实时用
-        s.tau=np.array([40.,250.,1200.,4000.,14000.]); K=len(s.tau); B=np.r_[1-np.exp(-s.TS[1:,None]/s.tau),np.ones((1,K))*3]; s.A=np.zeros((len(s.S),K,len(s.n)))
+        from scipy.optimize import nnls                                          # 每条升温曲线拆成 6 个时间常数，方便长时间推演，也给网页实时用
+        s.tau=np.array([10.,60.,300.,1200.,4000.,14000.]); K=len(s.tau); B=np.r_[1-np.exp(-s.TS[1:,None]/s.tau),np.ones((1,K))*3]; s.A=np.zeros((len(s.S),K,len(s.n)))
         for j in range(len(s.S)):
             for i in range(len(s.n)): s.A[j,:,i]=nnls(B,np.r_[s.TR[j,1:,i],3*s.ST[j,i]])[0]
         s.err=max(np.abs((1-np.exp(-s.TS[1:,None]/s.tau))@s.A[j]-s.TR[j,1:]).max() for j in range(len(s.S)))
@@ -34,7 +34,7 @@ class Heat:
         d={}
         for n_,v in zip(s.n,T): d[n_]=max(d.get(n_,-99),float(v))
         return d
-KEEP=('bowl','insert_front','charger_tray','midplate','cover','bracket','partition','@pd1','@ntc','@bk5','@psb','@esp','@radar','@mots','@amp','外壳摸到')
+KEEP=('bowl','insert_front','charger_tray','midplate','cover','bracket','partition','@pd1','@ntc','@bk5','@ntcb','@psb','@esp','@radar','@mots','@amp','外壳摸到')
 def guard(H,prof,minutes,Ta=25.,cut=65.,res=48.,wait=20.,dt=30.,on=True):
     """带保护的一夜：测温头 ≥cut 关 C1，凉到 res 以下且至少等 wait 分钟才再开。返回曲线和开关次数"""
     i=H.n.index('@ntc'); x=np.zeros((len(H.S),len(H.tau))); out=[]; off=-1e9; c1=True; n=0; sw=[]
