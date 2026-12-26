@@ -15,7 +15,7 @@ MATK=dict(alu='alu',steel='metal',copper='metal',gold='metal',tin='metal',magnet
 src={}; 
 for k in W:
     if not HS and k=='hs1': continue
-    m=M[k]; v=vox(world(k,W),lo,n,h)&ins
+    m=M[k]; v=vox(solid(m,('void','sleeve','cap_can')).transform(W[k][:3,:4]),lo,n,h)&ins                                                 # 主控针脚上的热缩管和那颗电容不算：塑料和悬空的小件几乎不导热，按电路板算进去反而会把主控算凉
     if v.sum()<3:                                                                                                                                # 太薄的板：按中心层补上
         a=np.array(world(k,W).bounding_box()).reshape(2,3); c=(np.abs(Xg-(a[0,0]+a[1,0])/2)<(a[1,0]-a[0,0])/2)&(np.abs(Y-(a[0,1]+a[1,1])/2)<(a[1,1]-a[0,1])/2)&(np.abs(Z-(a[0,2]+a[1,2])/2)<1.01); v|=c&ins
     kk={'mots':'metal','motr':'metal','spk':'spk','hs1':'alu','psb':'pcb'}.get(k,'pcb'); K[v]=KM[kk]; rc[v]=2.0e6; src[k]=v

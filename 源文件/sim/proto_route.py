@@ -3,7 +3,7 @@ import json, math, sys, time, itertools, numpy as np, manifold3d as m3
 from pathlib import Path
 import proto as PR; from proto import W as WL, NB, AWG
 import route as RT; from route import Grid, smooth, resample, length, h, BD, MFi
-from voxel import load; from layout import *; from wirecheck import tube
+from voxel import load; from layout import *; from wirecheck import tube, under_esp
 t0=time.time(); W=PR.place_p(); H={k:world(k,W) for k in W}; FX={n:load(f'{BD}/parts/{n}.ply') for n in MC.FIXED}; SF={p.stem.split('__')[1]:load(p) for p in Path(BD+'/hw').glob('sf__*.ply')}
 FB=PR.ffc_boxes(); bb=lambda a: np.array(a.bounding_box()).reshape(2,3)
 def bad_boards():
@@ -48,6 +48,6 @@ for i in Tb:
 for i,j in itertools.combinations(Tb,2):
     q=hit(Tb[i],Tb[j],bx[i],bx[j])
     if q>.8: bad.append((round(q,2),i,j,'线碰线',WL[i-1]['a'],WL[j-1]['a'],np.round(bb(Tb[i]^Tb[j]).mean(0),1).tolist()))
-print('穿模:',*(sorted(bad,reverse=True,key=lambda r:r[0]) or ['无']),sep='\n  ')
+print('穿模:',*(sorted(bad,reverse=True,key=lambda r:r[0]) or ['无']),sep='\n  '); un=under_esp(W,res,[w for w in WL if w['id']<=NB]); print('接主控的线',sum('esp.' in w['a']+w['b'] for w in WL),'根；从主控板底下走的:',un or '没有'); bad+=list(un)
 for i in range(1,PR.NSTRIP+5): w=WL[i-1]; o=out.get(i); print(f"{i:3d} {w['a']:>12} → {w['b']:<10} {w['cn']}{w['awg']} 走线 {o['L'] if o else '—'} 净距 {o['clear'] if o else '—'}")
 print(round(time.time()-t0,1),'s'); sys.exit(1 if fail or bad else 0)

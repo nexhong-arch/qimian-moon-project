@@ -70,6 +70,18 @@ for i in range(3): m.r(-7.7+2.6*i,y0+12.8,1,'SMA','chip'); m.r(2.9+2.7*i,y0+20,1
 for y in (y0+28.4,y0+33.5): m.bc('steel',5.2,y,4,3,1.6,3.0).c('plastic_black',5.2,y,1.9,3.0,3.6)
 m.ic(6.6,y0+13.3,4.6,4.6,.9,5,'y')
 m.heat={'soc':1.0}
+ESP_CAP=dict(x=-6.4,z=-2.75,d=5.2,y0=-21.5,y1=-10.0)                                          # 22 µF 电容：躺在板子背面、两排针中间，两只脚接 5Vin 和 GND
+def esp_joints(W):
+    """主控的针脚怎么焊。正式版和样机各拿自己的接线表来叫一次：用到的脚都套上热缩管，线从板子外侧出，再放上那颗 22 µF。返回 脚 → 焊在上面的线号
+    不往板子底下走：两根套了热缩管的脚之间太窄，线穿不出来，底下还有托板子的柱子"""
+    m=M['esp']; m.p=[q for q in m.p if q[1] not in('sleeve','cap_can')]; J={}
+    for x in W:
+        for e in(x['a'],x['b']):
+            if e.startswith('esp.'): J.setdefault(e[4:],[]).append(x)
+    for n,ws in J.items():
+        (x,y,z),_=m.pins[n]; s=1 if x>0 else -1; od=2.5 if len(ws)>1 else 2.2 if ws[0]['awg']<=24 else 1.9
+        m.c('sleeve',x+s*min(.25,1.27-od/2),y,od,-8.45,-2.6); m.pins[n]=((x,y,z),(s,0,0))
+    c=ESP_CAP; m.cy('cap_can',c['x'],c['z'],c['d'],c['y0'],c['y1']); return {n:[x['id'] for x in ws] for n,ws in J.items()}
 # ------------------------------------------------------------------ 2 雷达底板（实拍按四个安装孔校正）u:0-72 v:0-42 -> x=v-21 , y=u-36
 m=add(Mod('rbase','雷达底板 ANDAR V2.0',E,'实拍四孔校正 + 厂家原理图',14)); m.pcb('pcb_black',42,72)
 U=lambda u:u-36; Vv=lambda v:v-21.0

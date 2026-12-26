@@ -1,7 +1,8 @@
 """分电板、灯带、散热片、测温头，以及所有模块在整机里的位置。rev=1：第一版外形里的摆法；rev=2：红蓝对抗后的摆法"""
 import math, numpy as np, sys
 sys.path.insert(0,'../build')
-from modules import M, Mod, add, E, B, D
+from modules import M, Mod, add, E, B, D, esp_joints, ESP_CAP
+import wires
 import moon_cad as MC
 rad=math.radians
 def pol(r,a): return r*math.cos(rad(a)), r*math.sin(rad(a))
@@ -56,6 +57,7 @@ def hs(key,title):
 hs('hs1','C1 散热片'); hs('hs3','C3 散热片')
 m=add(Mod('ntc','测温头 NTC 10k',B,'环氧小黑头 3435',.3)); m.T=0; m.c('chip',0,0,2.4,0,2.6,'bead').pin('a',-.6,0,2.6,(0,0,1)).pin('b',.6,0,2.6,(0,0,1))
 m=add(Mod('ntcb','降压板测温头 NTC 10k',B,'环氧小黑头 3435',.3)); m.T=0; m.c('chip',0,0,2.4,0,2.6,'bead').pin('a',-.6,0,2.6,(0,0,1)).pin('b',.6,0,2.6,(0,0,1))
+esp_joints(wires.W)                                                                          # 主控针脚：热缩管、出线方向（样机在 proto.py 里换成自己的）
 # ------------------------------------------------------------------ 位置
 def T(x,y,z,rz=0,flip=False,rx=None):
     R=np.eye(4); c,s=math.cos(rad(rz)),math.sin(rad(rz)); R[:2,:2]=[[c,-s],[s,c]]; F=np.diag([-1,1,-1,1.]) if flip else np.eye(4); A=R@F; A[:3,3]=[x,y,z]; return A
