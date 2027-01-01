@@ -1,0 +1,4 @@
+const out={}; const T=async(f,ms=9000)=>{try{const r=await Promise.race([f(),new Promise((_,j)=>setTimeout(()=>j('超时'),ms))]); return r===undefined?'undefined':r}catch(e){return 'ERR '+(typeof e==='string'?e:JSON.stringify(e,Object.getOwnPropertyNames(e||{})).slice(0,300))}};
+const A=__CLI__.args, D=eda.dmt_Schematic; out.info=await T(()=>D.getAllSchematicsInfo());
+if(A.go){ const s=A.sch, p1=A.p1; out.rn=await T(()=>D.modifySchematicName(s,'主板原理图')); out.rp=await T(()=>D.modifySchematicPageName(p1,'1 供电')); out.p2=await T(()=>D.createSchematicPage(s)); out.p3=await T(()=>D.createSchematicPage(s)); if(typeof out.p2==='string') out.r2=await T(()=>D.modifySchematicPageName(out.p2,'2 主控和外设')); if(typeof out.p3==='string') out.r3=await T(()=>D.modifySchematicPageName(out.p3,'3 三块小板')); out.info2=await T(()=>D.getAllSchematicPagesInfo()); }
+return out;

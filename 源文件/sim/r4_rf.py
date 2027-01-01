@@ -1,7 +1,7 @@
 """红蓝第 4 轮 A：60 GHz 雷达隔着月亮壳还能不能看清。1) 从真实三维件量壳厚和天线间隙 2) 分层介质算透过率 3) 间隙驻波 4) 床边几何算照射角"""
 import json, math, numpy as np, trimesh, sys
 from layout import *
-R={}; mf=MF(); Mi=np.linalg.inv(mf); D=trimesh.load_mesh('../build/parts/dark.ply'); D.apply_transform(Mi); W=place(2)
+R={}; mf=MF(); Mi=np.linalg.inv(mf); D=trimesh.load_mesh('../build/parts/dark.ply'); D.apply_transform(Mi); W=place()
 # ---------- 1 每个收发贴片往外看：到壳内面的距离、壳厚、入射角
 A=Mi@W['ld']; z=1.09; P={'收 1':(-7.2,-2.6),'收 2':(-7.2,-.5),'发 1':(1.9,8.0),'发 2':(4.4,8.0)}; rows=[]
 import rtree

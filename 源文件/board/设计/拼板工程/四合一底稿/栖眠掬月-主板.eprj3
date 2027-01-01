@@ -1,0 +1,114 @@
+{
+  "name": "栖眠掬月-主板",
+  "owner_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "creator_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "created_at": "2026-12-26 18:31:49",
+  "updated_at": "2026-12-26 18:31:49",
+  "modifier_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "content": "床头机“掬月”的主板：ESP32-S3、功放、电机驱动、5V 降压和三个充电口的开关都在一块板上，其余全部插头连接；另带进线、前插口、月亮三块小板，拼在一起下单",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "8b9c4e22187a31ba",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "90e6e98bbc60078a": {
+        "uuid": "90e6e98bbc60078a",
+        "title": "主板",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "862fb0f3571e109d": {
+        "uuid": "862fb0f3571e109d",
+        "name": "主板原理图",
+        "board": "90e6e98bbc60078a",
+        "source": "",
+        "version": "1798292171874",
+        "updateTime": 1798292171874
+      }
+    },
+    "sheets": {
+      "7046a07f5c2ef16e": {
+        "uuid": "7046a07f5c2ef16e",
+        "title": "1 供电",
+        "schematic_uuid": "862fb0f3571e109d",
+        "zIndex": 1,
+        "source": "",
+        "version": "1798292167190",
+        "updateTime": 1798292167190
+      },
+      "d208604df8ef6a5c": {
+        "uuid": "d208604df8ef6a5c",
+        "title": "2 主控和外设",
+        "schematic_uuid": "862fb0f3571e109d",
+        "zIndex": 2,
+        "source": "",
+        "version": "1798292169460",
+        "updateTime": 1798292169460
+      },
+      "d0f6a8da00583695": {
+        "uuid": "d0f6a8da00583695",
+        "title": "3 三块小板",
+        "schematic_uuid": "862fb0f3571e109d",
+        "zIndex": 3,
+        "source": "",
+        "version": "1798292171874",
+        "updateTime": 1798292171874
+      }
+    },
+    "pcbs": {
+      "07acb5ff5e9b5d0c": {
+        "uuid": "07acb5ff5e9b5d0c",
+        "title": "主板PCB",
+        "board": "90e6e98bbc60078a",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1798286932817",
+        "updateTime": 1798286932817
+      }
+    },
+    "panels": {
+      "4c15a57b02a6afbb": {
+        "uuid": "4c15a57b02a6afbb",
+        "title": "Panel1",
+        "zIndex": null
+      }
+    },
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "8b9c4e22187a31ba",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  }
+}

@@ -26,11 +26,12 @@ if JOB=='PETG':
     for i,(D,d) in enumerate((('58.10','44.85'),('58.20','44.90'),('58.30','44.95'))):          # 轴环套在座环里面，省地方
         add(1,f'T1_座孔_{D}.stl',50+77*i,206,nest=i+1,brim_width='2'); add(1,f'T1_轴_{d}.stl',50+77*i,206,nest=i+1,brim_width='2')
     add(1,F('bush_in'),50,130,brim_width='2',**SOLID); add(1,F('bush_out'),127,130,brim_width='2',**SOLID); add(1,'T2_透字条.stl',204,142,brim_width='3')
-    add(1,F('charger_tray'),58,68,brim_width='3',**SOLID,**SMALL()); add(1,F('inlet_tray'),204,104,brim_width='3',**SOLID,**SMALL()); add(1,F('insert_front'),150,68,brim_width='3',**SOLID); add(1,F('insert_rear'),216,68,brim_width='3',**SOLID)
+    add(1,F('charger_tray'),58,68,brim_width='3',**SOLID,**SMALL()); add(1,F('insert_front'),150,68,brim_width='3',**SOLID); add(1,F('insert_rear'),216,68,brim_width='3',**SOLID)
     add(2,F('bowl'),128,128,brim_width='4',seam_position='back',**SUP(support_type='normal(auto)',support_style='snug'))
     add(3,F('ring'),84,172,brim_width='3',seam_position='back',top_surface_pattern='concentric',**SUP(support_type='normal(auto)',support_style='snug')); add(3,F('deck'),194,62,brim_width='3',seam_position='back',top_surface_pattern='concentric')
-    add(4,F('midplate'),86,176); add(4,F('hub'),204,206,wall_loops='5',sparse_infill_density='50%'); add(4,F('retainer'),204,132,brim_width='3',**SOLID); add(4,F('clamp_ring'),44,64,brim_width='3',**SOLID)
-    add(4,F('bracket'),200,52,rot=90,sparse_infill_density='60%'); add(4,F('enc_tray'),96,40,rot=90,brim_width='3',**SOLID)
+    add(4,F('midplate'),86,176); add(4,F('hub'),204,206,wall_loops='5',sparse_infill_density='50%'); add(4,F('retainer'),204,132,brim_width='3',**SOLID); add(4,F('clamp_ring'),146,92,brim_width='3',**SOLID)
+    add(4,F('bracket'),200,56,rot=90,sparse_infill_density='60%'); add(4,F('enc_tray'),96,40,rot=90,brim_width='3',**SOLID)
+    add(4,F('spacer_main'),40,64,rot=150,brim_width='2',**SOLID); add(4,F('spacer_front'),154,16,brim_width='2',**SOLID); add(4,F('spacer_inlet'),200,15,brim_width='2',**SOLID)      # 三片 1–1.8 mm 的平垫片
     add(5,F('cover'),128,128,brim_width='4')
 else:
     add(1,'T3_透光片_1.26.stl',86,150,brim_width='4',**SOLID); add(1,'T4_雷达片_1.52.stl',170,150,brim_width='4',**SOLID); add(1,F('radar_pads'),128,84,brim_width='2',**SOLID)
@@ -42,7 +43,7 @@ E.register_namespace('',CORE); E.register_namespace('p',PROD); q=lambda t:'{'+CO
 xml=lambda e:E.tostring(e,encoding='UTF-8',xml_declaration=True)
 def md(e,k,v): return E.SubElement(e,'metadata',key=k,value=str(v))
 root=E.Element(q('model'),{'unit':'millimeter','{http://www.w3.org/XML/1998/namespace}lang':'en-US','requiredextensions':'p'})
-for k,v in (('Application','BambuStudio-'+ver),('BambuStudio:3mfVersion','1'),('CreationDate','2026-12-25'),('ModificationDate','2026-12-25'),('Title','栖眠·掬月 第二版 P2S '+JOB),('Description','先打 01 盘试片。这个文件全部用 '+JOB+'，每盘一种颜色，不需要换色。')): E.SubElement(root,q('metadata'),name=k).text=v
+for k,v in (('Application','BambuStudio-'+ver),('BambuStudio:3mfVersion','1'),('CreationDate','2026-12-26'),('ModificationDate','2026-12-26'),('Title','栖眠·掬月 第三版 P2S '+JOB),('Description','先打 01 盘试片。这个文件全部用 '+JOB+'，每盘一种颜色，不需要换色。')): E.SubElement(root,q('metadata'),name=k).text=v
 res=E.SubElement(root,q('resources')); bld=E.SubElement(root,q('build'),{P('UUID'):str(uuid.uuid4())}); cfg=E.Element('config'); rel=E.Element('Relationships',xmlns=REL); files={}; box={}
 cols=math.ceil(math.sqrt(len(PL))) if math.sqrt(len(PL))>round(math.sqrt(len(PL))) else round(math.sqrt(len(PL))); step=256*1.2
 for i,a in enumerate(L):

@@ -9,26 +9,26 @@ class Net{
   d(a,b){return this.v(a)-this.v(b);}
   solve(L,sw,ad){                                                                            // L: 各负载；sw: 开关状态；ad: 充电头 {V,on}
     const N=this.N,W=N+1,G=this.G,ix=this.ix;let E5=5.08;
-    const ro={ptc:sw.ptcHot?400:(sw.mot===false?1e8:.25),sw1:sw.c1?.085:1e8,sw2:sw.c2?.14:1e8,sw3:sw.c3?.14:1e8,led:.03,ffcV1:sw.ffcCut?1e8:null};
+    const ro={ptc:sw.ptcHot?400:(sw.mot===false?1e8:null),sw1:sw.c1?null:1e8,sw2:sw.c2?null:1e8,sw3:sw.c3?null:1e8,ffcV1:sw.ffcCut?1e8:null};     // 断开的才改；接通时的电阻用 elec.py 按真实铜皮算好的
     for(let pass=0;pass<3;pass++){
       for(let it=0;it<9;it++){
         G.fill(0);for(let i=0;i<N;i++)G[i*W+i]=1e-6;
         const g=(a,b,y)=>{if(a>=0)G[a*W+a]+=y;if(b>=0)G[b*W+b]+=y;if(a>=0&&b>=0){G[a*W+b]-=y;G[b*W+a]-=y;}},J=(a,b,i)=>{if(a>=0)G[a*W+N]-=i;if(b>=0)G[b*W+N]+=i;};
-        for(const r of this.R){const q=(typeof r.t==='string'&&ro[r.t]!=null)?ro[r.t]:r.r;g(r.a,r.b,1/q);}
+        for(const r of this.R){const q=(typeof r.t==='string'&&ro[r.t]!=null)?ro[r.t]:r.r;r.q=q;g(r.a,r.b,1/q);}
         const src=(p,n,E,R)=>{g(ix[p],ix[n],1/R);J(ix[n],ix[p],E/R);};
         src('ad+','GND',ad.on?ad.V:0,ad.on?.02:1e5);
-        const vin=it||pass?Math.max(this.d('bk5.VIN','bk5.GND'),0):ad.V,i5=L.esp+L.radar+L.led+L.amp+L.c2+L.c3;if(ad.on)src('bk5.VOUT','bk5.GNDo',E5,.012);else g(ix['bk5.VOUT'],ix['bk5.GNDo'],1);
+        const vin=it||pass?Math.max(this.d('BI','PG'),0):ad.V,i5=L.esp+L.radar+L.led+L.amp+L.c2+L.c3;if(ad.on)src('V5','PG',E5,.012);else g(ix.V5,ix.PG,1);
         const cp=(p,n,P,vn)=>{const a=ix[p],b=ix[n],vm=Math.max(3,.45*ad.V),v0=it||pass?this.d(p,n):vn,v=Math.max(v0,vm),i=P/v,y=v0>vm?-i/v:0;g(a,b,y);J(a,b,v0>vm?i-y*v0:i);};
-        if(ad.on){cp('bk5.VIN','bk5.GND',E5*i5/L.eta5+.05,ad.V);if(sw.c1&&L.c1>0)cp('pd1.IN+','pd1.IN-',L.c1/L.eta1+.06,ad.V);if(sw.mot!==false)cp('foc.VM','foc.GNDP',L.mot+.02,ad.V);
-          J(ix['esp.5Vin'],ix['esp.GND'],L.esp);J(ix['rbase.J17_5V'],ix['rbase.J17_GND'],L.radar);J(ix['led1.+R'],ix['led1.-R'],L.led);J(ix['amp.VIN'],ix['amp.GND'],L.amp);J(ix['c2.VBUS'],ix['c2.GND'],sw.c2?L.c2:0);J(ix['c3.VBUS'],ix['c3.GND'],sw.c3?L.c3:0);}
+        if(ad.on){cp('BI','PG',E5*i5/L.eta5+.05,ad.V);if(sw.c1&&L.c1>0)cp('pd1.IN+','pd1.IN-',L.c1/L.eta1+.06,ad.V);if(sw.mot!==false)cp('VM','PG',L.mot+.02,ad.V);
+          J(ix.V5E,ix.PG,L.esp);J(ix['rbase.J17_5V'],ix['rbase.J17_GND'],L.radar);for(let k=1;k<5;k++)J(ix['led'+k+'.+R'],ix['led'+k+'.-R'],L.led/4);J(ix.V5A,ix.PG,L.amp);J(ix.C2V,ix.FF,sw.c2?L.c2:0);J(ix.C3V,ix.FF,sw.c3?L.c3:0);}
         let e=0;for(let c=0;c<N;c++){let p=c,m=Math.abs(G[c*W+c]);for(let r=c+1;r<N;r++){const q=Math.abs(G[r*W+c]);if(q>m){m=q;p=r;}}if(p!==c)for(let k=c;k<=N;k++){const t=G[c*W+k];G[c*W+k]=G[p*W+k];G[p*W+k]=t;}
           const d=G[c*W+c];for(let r=c+1;r<N;r++){const f=G[r*W+c]/d;if(f!==0)for(let k=c;k<=N;k++)G[r*W+k]-=f*G[c*W+k];}}
         for(let r=N-1;r>=0;r--){let s=G[r*W+N];for(let k=r+1;k<N;k++)s-=G[r*W+k]*this.V[k];const x=s/G[r*W+r];e=Math.max(e,Math.abs(x-this.V[r]));this.V[r]=x;}
         if(e<1e-5)break;}
-      const v=ad.on?this.d('bk5.VIN','bk5.GND'):0,E=Math.min(5.08,v-.12);if(!ad.on||Math.abs(E-E5)<.003)break;E5=Math.max(E,.5);}                                        // 输入太低时 5V 降压板跟着往下掉
+      const v=ad.on?this.d('BI','PG'):0,E=Math.min(5.08,v-.12);if(!ad.on||Math.abs(E-E5)<.003)break;E5=Math.max(E,.5);}                                        // 输入太低时 5V 降压跟着往下掉
     this.Iin=ad.on?(ad.V-this.v('ad+'))/.02:0;return this;}
   wire(id){const r=this.byW[id];if(!r)return 0;const f=i=>i<0?0:this.V[i];return (f(r.a)-f(r.b))/r.r;}
-  res(tag){const r=this.R.find(q=>q.t===tag),f=i=>i<0?0:this.V[i];return r?(f(r.a)-f(r.b))/r.r:0;}
+  res(tag){const r=this.R.find(q=>q.t===tag),f=i=>i<0?0:this.V[i];return r?(f(r.a)-f(r.b))/(r.q||r.r):0;}
 }
 /* ---------------------------------------------------------------- 发热：每个热源 5 个时间常数，正常/盖被子两套 */
 class Heat{
@@ -86,8 +86,8 @@ class Sim{
     /* 温度保护 */
     const T1=this.heat.T('@ntc',this.env.Ta),T2=this.heat.T('@ntcb',this.env.Ta);
     if(P.ntc){if(!c.c1cut&&T1>=60&&c1){c.c1cut=true;c.ntcOff=t;this.k.c1cuts++;this.say('C1 旁边到 60 °C，先断开 C1','g');}else if(c.c1cut&&T1<=46&&t-c.ntcOff>=1200&&this._again('c1n')){c.c1cut=false;this.say('C1 凉下来了，恢复供电');this._wake('手机重新接通，响了一声');}
-      if(!c.bkcut&&T2>=65&&(c2||c3)){c.bkcut=true;c.bkOff=t;this.k.bkcuts++;this.say('5V 降压旁边到 65 °C，先断开 C2、C3','g');}else if(c.bkcut&&T2<=52&&t-c.bkOff>=1200&&this._again('bkn')){c.bkcut=false;this.say('5V 降压凉了，C2、C3 恢复');}
-      if(c.c1cut)c1=false;if(c.bkcut)c2=c3=false;}
+      if(!c.bkcut&&T2>=62&&(c2||c3)){c.bkcut=true;c.bkOff=t;this.k.bkcuts++;this.say('5V 降压旁边到 62 °C，先断开 C2、C3，灯调暗','g');}else if(c.bkcut&&T2<=50&&t-c.bkOff>=1200&&this._again('bkn')){c.bkcut=false;this.say('5V 降压凉了，C2、C3 恢复');}
+      if(c.c1cut)c1=false;if(c.bkcut){c2=c3=false;ledMax=Math.min(ledMax,.3);}}
     if(this.f.c3short&&c3){if(P.limit3){if(!c.sc){c.sc=true;this.say('C3 限流开关动作，只关 C3，别的不受影响','g');}c3=false;}}else if(!this.f.c3short)c.sc=false;
     c.c1=c1;c.c2=c2;c.c3=c3;c.motOK=motOK;
     /* 灯 */
@@ -143,12 +143,12 @@ class Sim{
     const L={eta1:bad?.90:P.eta1,eta5:bad?.91:P.eta5,esp:on?(c.up?.12:.08):0,radar:on?.14:0,led:led*.4,amp:on?.012+(c.up?.33*Math.pow(Math.max(n,al),1.3):0):0,c1:w1,c2:w2/5,c3:(this.f.c3short&&c.c3)?(P.limit3?0:9):w3/5,mot:this.m.pw};this.Lnow=L;this.ledNow=led;
     const sw={c1:c.c1,c2:c.c2,c3:c.c3,mot:on,ffcCut:!!this.f.ffc,ptcHot:false};const key=[L.esp,L.radar,L.led,L.amp,L.c1/10,L.c2,L.c3,L.mot/10,on?1:0,sw.c1,sw.c2,sw.c3,sw.ffcCut,A.V,L.eta1,L.eta5];this.age+=dt;
     if(this.age>120||!this.key||key.some((x,i)=>typeof x==='number'?Math.abs(x-this.key[i])>.004:x!==this.key[i])){this.net.solve(L,sw,{V:A.V,on});this.key=key;this.age=0;}
-    const I=this.net.Iin,ve=on?this.net.d('esp.5Vin','esp.GND'):0;this.Pin=I*A.V;this.Iin=I;this.Vesp=ve;this.V15=on?this.net.d('V15','PG'):0;this.V5=on?this.net.d('V5','PG'):0;this.Vrad=on?this.net.d('rbase.J17_5V','rbase.J17_GND'):0;
+    const I=this.net.Iin,ve=on?this.net.d('V5E','PG'):0;this.Pin=I*A.V;this.Iin=I;this.Vesp=ve;this.V15=on?this.net.d('V15','PG'):0;this.V5=on?this.net.d('V5','PG'):0;this.Vrad=on?this.net.d('rbase.J17_5V','rbase.J17_GND'):0;
     if(on&&c.up){this.k.minEsp=Math.min(this.k.minEsp,ve);this.k.minRad=Math.min(this.k.minRad,this.Vrad);}this.k.maxP=Math.max(this.k.maxP,this.Pin);
-    if(on&&c.up&&(I>A.I*1.15||ve<4.35)){this.k.trips++;if(this.k.trips<=3||this.k.trips%50===0)this.say(I>A.I*1.15?'电流超过充电头能给的，充电头断电重来（第 '+this.k.trips+' 次）':'主控电压只剩 '+ve.toFixed(2)+'V，重启（第 '+this.k.trips+' 次）','b');this._boot('掉电');this.age=1e9;}
+    if(on&&c.up&&(I>A.I*1.15||ve<4)){this.k.trips++;if(this.k.trips<=3||this.k.trips%50===0)this.say(I>A.I*1.15?'电流超过充电头能给的，充电头断电重来（第 '+this.k.trips+' 次）':'主控电压只剩 '+ve.toFixed(2)+'V，重启（第 '+this.k.trips+' 次）','b');this._boot('掉电');this.age=1e9;}
     if(on){this.wh[0]+=w1*dt/3600;this.wh[1]+=w2*dt/3600;this.wh[2]+=w3*dt/3600;this.k.wh+=this.Pin*dt/3600;}
     const i5=L.esp+L.radar+L.led+L.amp+L.c2+L.c3,pin=this.Pin||0,q=A.V/15;
-    this.Q=on?{pd1:L.c1*(1/L.eta1-1)+(L.c1?.06:.02),bk5:i5*5*(1/L.eta5-1)+.05,psb:.05+(pin/15/q)**2*.03+(L.c1/15)**2*.085+(L.c2**2+L.c3**2)*.14,pdin:(pin/15/q)**2*.04+.03,esp:L.esp*5,amp:L.amp*5*.12+.02,foc:.05+L.mot*.12,mots:L.mot*.88,radar:L.radar*5,led:L.led*5}:{};
+    this.Q=on?{pd1:L.c1*(1/L.eta1-1)+(L.c1?.06:.02),bk5:i5*5*(1/L.eta5-1)+.05,main:.05+(pin/15/q)**2*.022+(L.c1/15)**2*.117+(L.c2**2+L.c3**2)*.144+(L.radar+L.led)**2*.098,inlet:(pin/15/q)**2*.036+.03,front:(L.c2**2+L.c3**2)*.015,esp:L.esp*5,amp:L.amp*5*.12+.02,foc:.05+L.mot*.12,mots:L.mot*.88,radar:L.radar*5,led:L.led*5}:{};
     this.heat.step(this.Q,dt,!!this.f.blanket);}
   _tick(dt){this._person(dt);this._logic(dt);this._motor(dt);this._elec(dt);this.t+=dt;
     if(this.t>=this.nextRec){this.nextRec=this.t+60;const T=k=>this.heat.T(k,this.env.Ta),h={t:this.t,P:this.Pin||0,c1:T('@pd1'),bk:T('@bk5'),shell:T('外壳摸到'),tray:T('charger_tray'),mid:T('midplate'),bowl:T('bowl'),part:T('partition'),rad:T('@radar'),mot:T('@mots'),br:T('bracket'),st:this.r.state,hr:this.r.hr,brt:this.r.br,led:this.ledNow||0,th:this.m.th,v5:this.Vesp||0};this.hist.push(h);if(this.hist.length>1500)this.hist.shift();for(const k of['c1','bk','shell','tray','mid','bowl','part','rad','mot','br'])this.k.maxT[k]=Math.max(this.k.maxT[k]||0,h[k]);}}

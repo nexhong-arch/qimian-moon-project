@@ -1,0 +1,3 @@
+const out={}; const T=async(f,ms=9000)=>{try{const r=await Promise.race([f(),new Promise((_,j)=>setTimeout(()=>j('超时'),ms))]); return r===undefined?'undefined':r}catch(e){return 'ERR '+(typeof e==='string'?e:JSON.stringify(e,Object.getOwnPropertyNames(e||{})).slice(0,300))}};
+out.b=await T(()=>eda.dmt_Board.getAllBoardsInfo()); const b=Array.isArray(out.b)&&out.b[0]; if(b&&b.name==='Board1') out.rb=await T(()=>eda.dmt_Board.modifyBoardName('Board1','主板'));
+out.rp=await T(()=>eda.dmt_Pcb.modifyPcbName('07acb5ff5e9b5d0c','主板PCB')); await T(()=>eda.dmt_Project.waitForReady('17e59e19815c0df2408379d7bf2e389f8e4e4ec0166d13694e2c6339298b89e8',8000)); out.b2=await T(()=>eda.dmt_Board.getAllBoardsInfo()); return out;

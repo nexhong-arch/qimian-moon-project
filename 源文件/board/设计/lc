@@ -1,0 +1,8 @@
+#!/bin/zsh
+# 小包装：lc <秒数> <命令...>  超时就放弃等待
+export LC_ALL=zh_CN.UTF-8
+BIN="/Applications/嘉立创EDA(专业版).app/Contents/MacOS/LCEDA-Pro"
+t=$1; shift
+"$BIN" "$@" & p=$!
+for i in $(seq 1 $((t*5))); do kill -0 $p 2>/dev/null || { wait $p; exit $?; }; sleep 0.2; done
+echo "[等了 ${t} 秒没回应]" >&2; kill $p 2>/dev/null; exit 124

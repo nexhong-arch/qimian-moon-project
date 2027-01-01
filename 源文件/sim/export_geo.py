@@ -1,4 +1,4 @@
-"""三维数据 -> 展示页：外壳网格、螺钉、25 个模块（小方块清单）、68 根线、软排线、发热场。全部放在“装好、月亮转到 0°”的整机坐标里，单位 mm"""
+"""三维数据 -> 展示页：外壳网格、螺钉、24 个模块（小方块清单）、14 根插头线的每一芯、软排线、发热场。全部放在“装好、月亮转到 0°”的整机坐标里，单位 mm"""
 import json, base64, math, re, sys, time, numpy as np, trimesh, manifold3d as m3
 from pathlib import Path
 from multiprocessing import get_context
@@ -23,12 +23,14 @@ def shell(n):
     import cadquery as cq; from tess import mesh_of
     m=mesh_of(cq.Shape.importBrep(f'{BD}/parts/{n}.brep'),*TOL.get(n,(0.08,0.30))); return n,pack(m),bool(m.is_watertight)
 man2tm=lambda s: (lambda g: trimesh.Trimesh(np.asarray(g.vert_properties)[:,:3],np.asarray(g.tri_verts),process=False))(s.to_mesh())
-PIN={**{f'psb.{k}':v for k,v in dict(VIN='15V IN（圆）',VIG='15V IN 旁的 GND（方）',VM='VM（圆）',VMG='VM 旁的 GND（方）',C1P='C1（圆）',C1G='C1（方）',C3O='C3（圆）',C3OG='C3（方）',C2O='C2（圆）',C2OG='C2（方）',E5='ESP（圆）',EG='ESP（方）',A5='AMP（圆）',AG='AMP（方）',RTX='内排 RTX',LPWM='内排 LPWM',EN2='内排 EN2',EN3='内排 EN3',EN1='中排 EN1',SDA='中排 SDA',SCL='中排 SCL',TH1='中排 TH1',TH2='中排 TH2',O3='外排 3V3',OG='外排 GND（3V3 旁）',OSCL='外排 SCL',OSDA='外排 SDA',NT1='外排 NTC',NT1G='外排 GND（NTC 旁）',HSCL='窗口旁 SCL',HSDA='窗口旁 SDA',H3='窗口旁 3V3',**{'3V3':'内排 3V3'}).items()},
- **{f'esp.{k}':v for k,v in {'3V3':'3V3（左上第 1 个）','3V3b':'3V3（左上第 2 个）','GND':'GND（左下角）','GNDr':'GND（右上角）','GNDr2':'GND（右边倒数第 2 个）','GNDr3':'GND（右下角）','5Vin':'5Vin'}.items()},**{f'esp.{i}':f'{i} 号脚' for i in range(49)},
- 'rbase.J17_5V':'J17 的 5V','rbase.J17_GND':'J17 的 GND','rbase.J16_TX0':'J16 的 TX0','rbase.J16_GND':'J16 的 GND','rbase.J16_3V3':'J16 的 3V3','rbase.J16_RX0':'J16 的 RX0','fpcm.V1':'5V（左）','fpcm.V2':'5V（右）','fpcm.G1':'GND（左）','fpcm.G2':'GND（右）','fpcm.TX':'TX0','fpcm.LED':'LED-','foc.nFT':'nFT','foc.GND2':'GND（上排）','foc.VM':'V+','foc.GNDP':'V+ 旁边的 G','ntc.a':'一脚','ntc.b':'另一脚','spk.+':'+','spk.-':'-','mots.U':'U 线','mots.V':'V 线','mots.W':'W 线','amp.OUT+':'喇叭 +','amp.OUT-':'喇叭 -'}
+PIN={'rbase.J17_5V':'J17 的 5V','rbase.J17_GND':'J17 的 GND','rbase.J16_TX0':'J16 的 TX0','rbase.J16_GND':'J16 的 GND','ntc.a':'一脚','ntc.b':'另一脚','spk.+':'+','spk.-':'-','mots.U':'U 线','mots.V':'V 线','mots.W':'W 线'}
+from boards import BD_
+for b_,m_ in (('main','main'),('front','front'),('inlet','inlet'),('moon','moonb')):
+    for p_ in BD_[b_]['parts']:
+        for n_ in p_.get('pin',{}): PIN[f"{m_}.{p_['ref']}.{n_}"]=f"{p_['ref']} 第 {n_} 脚"
 for i in range(1,5): PIN.update({f'led{i}.+R':'右端 +',f'led{i}.-R':'右端 -',f'led{i}.+L':'左端 +',f'led{i}.-L':'左端 -'})
 def main():
-    W=place(2); D=dict(zc=MC.P['zc'],tilt=MC.P['tilt'],stop=MC.P['stop_deg'])
+    W=place(); D=dict(zc=MC.P['zc'],tilt=MC.P['tilt'],stop=MC.P['stop_deg'])
     names=list(MC.FIXED)+list(MC.ROTATE)
     with get_context('fork').Pool(4) as p: r=p.map(shell,sorted(names,key=lambda n:-Path(f'{BD}/parts/{n}.brep').stat().st_size),chunksize=1)
     D['shell']={n:g for n,g,_ in r}; D['rot']=list(MC.ROTATE); D['names']={n:MC.NAMES[n] for n in names}; print('外壳',sum(g['t'] for g in D['shell'].values()),'面  不水密:',[n for n,_,w in r if not w],round(time.time()-t0,1),'s')
@@ -45,15 +47,14 @@ def main():
         for q in m.p:
             q=list(q)
             if q[1] in('gold2',): continue
-            if q[0]=='a':                                                          # 弧形板带开孔：直接给网格
+            if q[0] in('a','g'):                                                   # 弧形板、任意外形的板带孔：直接给网格
                 s=[x for x in m.p]; m.p=[tuple(q)]; t=man2tm(solid(m)); m.p=s; pr.append(['m',q[1],pack(t,flat=True)]); continue
             pr.append([x for x in q if x is not None or True])
-        if k=='bk5': a=math.radians(161); pr.append(['q','silpad',round(68.6*math.cos(a),3),round(68.6*math.sin(a),3),5.8,14,161,1.7,5.6,None])                   # 电感和碗壁之间塞的导热垫，只给页面看
         mods[k]=dict(title=m.title,status=m.status,src=m.src,mass=m.mass,A=np.round(A[:3,:4],5).tolist(),rot=int(k in ROT),p=pr,txt=[list(t) for t in m.txt],pins={n:[*p,*d] for n,(p,d) in m.pins.items()},**({'ref':m.k['ref']} if 'ref' in m.k else {}))
     D['mods']=mods; print('模块',len(mods),'个，小块',sum(len(v['p']) for v in mods.values()),'字',sum(len(v['txt']) for v in mods.values()))
     RT=json.load(open('out/routes.json')); mf=MF(); WW=[]
     for w in wires.W:
-        o=dict(id=w['id'],a=w['a'],b=w['b'],an=PIN.get(w['a'],w['a'].split('.',1)[1]),bn=PIN.get(w['b'],w['b'].split('.',1)[1]),g=w['g'],awg=w['awg'],col=w['col'],sig=w['sig'],note=w['note'],i=w['i'],pk=w['pk'],od=wires.AWG[w['awg']][1],rot=int(w['id']>wires.NB))
+        o=dict(id=w['id'],cab=w['cab'],a=w['a'],b=w['b'],an=PIN.get(w['a'],w['a'].split('.',1)[1]),bn=PIN.get(w['b'],w['b'].split('.',1)[1]),g=w['g'],awg=w['awg'],col=w['col'],sig=w['sig'],note=w['note'],i=w['i'],pk=w['pk'],od=wires.AWG[w['awg']][1],rot=int(w['id']>wires.NB))
         if str(w['id']) in RT:
             P=np.array(RT[str(w['id'])]['pts']); P=(np.c_[P,np.ones(len(P))]@mf.T)[:,:3] if o['rot'] else P; o['p']=np.round(P*100).astype(int).ravel().tolist(); o['L']=RT[str(w['id'])]['L']; o['clear']=RT[str(w['id'])]['clear']
         WW.append(o)
@@ -67,6 +68,6 @@ def main():
         for s in S_:
             f=np.zeros(ins.shape,np.float32); f[ins]=z['F_'+s]; f=f[tuple(ix)]; f=np.pad(f,((0,1),(0,0),(0,0)),mode='edge').reshape(39,2,38,2,38,2); q=np.where(hot,f,-1).max((1,3,5)); f=np.where(q>=0,q,f.mean((1,3,5))); m=float(f.max()); mx.append(round(m,4)); out.append(np.round(np.sqrt(np.clip(f/m,0,1))*255).astype(np.uint8))
         out+= [np.zeros_like(out[0])]*(12-len(out)); A=np.stack(out,-1); return dict(max=mx,t=[b64(A[...,4*i:4*i+4]) for i in range(3)]),S_
-    n,S_=field('n_foil_rfoil'); b,_=field('b_foil_rfoil'); D['heat3']=dict(S=S_,n=n,b=b,lo=[-76,-76,2],size=[152,152,156],dim=[38,38,39])
+    n,S_=field('n_foil'); b,_=field('b_foil'); D['heat3']=dict(S=S_,n=n,b=b,lo=[-76,-76,2],size=[152,152,156],dim=[38,38,39])
     json.dump(D,open('../view/geo.json','w'),ensure_ascii=False,separators=(',',':'),default=lambda o:o.item() if hasattr(o,'item') else str(o)); sz={k:round(len(json.dumps(v,ensure_ascii=False,default=str))/1024) for k,v in D.items()}; print('大小 KB',sz,'共',sum(sz.values()),round(time.time()-t0,1),'s')
 if __name__=='__main__': main()

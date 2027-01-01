@@ -1,0 +1,1 @@
+const tab=await openPcb(); out.save=await T(()=>eda.pcb_Document.save()); out.close=await T(()=>D.closeDocument(tab)); await new Promise(r=>setTimeout(r,800)); await openPcb(); out.v=(await T(()=>eda.pcb_PrimitiveVia.getAll())||[]).length; out.l=(await T(()=>eda.pcb_PrimitiveLine.getAll())||[]).length; return out;

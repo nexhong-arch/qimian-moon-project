@@ -1,0 +1,27 @@
+{
+ "plates": [
+  {
+   "plate": 1,
+   "name": "01 先打·白色 试透光和雷达",
+   "minutes": 81,
+   "grams": 13.81,
+   "support_g": 0
+  },
+  {
+   "plate": 2,
+   "name": "02 亮面+中隔板+月座·白色",
+   "minutes": 346,
+   "grams": 81.47,
+   "support_g": 6.9
+  },
+  {
+   "plate": 3,
+   "name": "03 暗面·象牙白",
+   "minutes": 198,
+   "grams": 38.24,
+   "support_g": 6.1
+  }
+ ],
+ "total_minutes": 624,
+ "total_g": 133.5
+}

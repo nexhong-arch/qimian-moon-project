@@ -17,5 +17,8 @@ def read(f):
     for g in comps(root):
         ref=TDF_Label(); st.GetReferredShape_s(g,ref); c=comps(ref); tree[nm(g)]=len(c); got.update({nm(x):cq.Shape.cast(st.GetShape_s(x)) for x in c})
     return nm(root),tree,got,doc
+def mesh_dist(k):
+    """一个零件：把 STEP 里取出来的形状转成网格，再和打印网格比（可以几个零件同时算）"""
+    mesh_of(cq.Shape.importBrep(f'step_mesh/{k}.brep'),.012,.06).export(f'step_mesh/{k}.ply'); return dist(k)
 def dist(k):
     a=trimesh.load_mesh(f'parts/{k}.ply'); b=trimesh.load_mesh(f'step_mesh/{k}.ply'); q=lambda m,o: trimesh.proximity.ProximityQuery(m).on_surface(trimesh.sample.sample_surface(o,1500,seed=1)[0])[1].max(); return k,a.volume,b.volume,float(max(q(a,b),q(b,a)))

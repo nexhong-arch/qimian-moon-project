@@ -2,7 +2,7 @@
 ③页面热图的颜色：同一夜几个时刻，和完整三维逐格比。
 用法 heat_check.py n|b"""
 import sys, time, numpy as np
-W_=sys.argv[1] if len(sys.argv)>1 else 'n'; sys.argv=['heat.py',*(('9','n_foil_rfoil') if W_=='n' else ('1.8','b_foil_rfoil'))]
+W_=sys.argv[1] if len(sys.argv)>1 else 'n'; sys.argv=['heat.py',*(('9','n_foil') if W_=='n' else ('1.8','b_foil'))]
 from heat import *; import r3
 t0=time.time(); H=r3.Heat(TAG); z=np.load(f'out/heat_{TAG}.npz'); F=np.array([z['F_'+s] for s in S]); pt=part[ins]
 sk=np.zeros_like(ins); pad=np.pad(ins,1)

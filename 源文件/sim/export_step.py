@@ -1,4 +1,4 @@
-"""导出整机 STEP：打印件（精确曲面）+ 25 个电子模块（真实尺寸的方块/圆柱）+ 68 根电线（按走线结果扫成圆管）+ 软排线 + 螺钉。月亮停在 0°。
+"""导出整机 STEP：打印件（精确曲面）+ 24 个电子模块（真实尺寸的方块/圆柱）+ 14 根插头线的每一芯（按走线结果扫成圆管）+ 软排线 + 螺钉。月亮停在 0°。
 在 sim 文件夹里运行：python export_step.py <输出.step>"""
 import sys, time, json, re, math, numpy as np
 from pathlib import Path
@@ -58,6 +58,10 @@ def prim(p, m):
             x, y = pol(c[1], c[2]); w = cyl((x, y, z0-2), (0, 0, 1), c[3]/2, 6) if c[0] == 'c' else box(-c[3]/2, c[3]/2, -c[4]/2, c[4]/2, z0-2, z0+4).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), c[2]).translate(cq.Vector(x, y, 0))
             s = s.cut(w)
         return s
+    if t == 'g':                                                                                                # 自己画的板：外形和孔直接用画板数据
+        w = cq.Workplane('XY', origin=(0, 0, p[3])).polyline([tuple(q) for q in p[2]]).close()
+        for h in p[6]: w = w.polyline([tuple(q) for q in h]).close()
+        return w.extrude(p[4]-p[3]).val()
     raise ValueError(t)
 
 def module(k, W):
@@ -67,7 +71,7 @@ def module(k, W):
     for p in m.p:
         if p[1] in ('void', 'gold2'): continue
         s = prim(p, m)
-        if vo and (p[-1] == 'pcb' or p[1] == 'gold' and p[0] == 'c'):
+        if vo and p[0] != 'g' and (p[-1] == 'pcb' or p[1] == 'gold' and p[0] == 'c'):
             b = s.BoundingBox()
             for v in vo:
                 c = v.BoundingBox()
@@ -101,7 +105,7 @@ def strip(P, W_, w):
 if __name__ == '__main__':
     t = time.time(); app = XCAFApp_Application.GetApplication_s(); doc = TDocStd_Document(TCollection_ExtendedString('XmlXCAF')); app.InitDocument(doc)
     st = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main()); ct = XCAFDoc_DocumentTool.ColorTool_s(doc.Main()); st.SetAutoNaming_s(False)
-    root = st.NewShape(); name(root, '栖眠·掬月 整机 第二版'); SURF = XCAFDoc_ColorType.XCAFDoc_ColorSurf; n = {}
+    root = st.NewShape(); name(root, '栖眠·掬月 整机 第三版'); SURF = XCAFDoc_ColorType.XCAFDoc_ColorSurf; n = {}
     def grp(title): g = st.NewShape(); name(g, title); name(st.AddComponent(root, g, TopLoc_Location()), title); n[title] = 0; return g, title
     def add(g, title, shape, color, sub=None):
         BRepTools.Clean_s(shape.wrapped); l = st.AddShape(shape.wrapped, False); name(l, title); ct.SetColor(l, rgb(color), SURF)
@@ -117,8 +121,8 @@ if __name__ == '__main__':
         if 'p' not in w: continue
         s, L, k = tube(np.array(w['p']).reshape(-1, 3)/100, w['od']); dv.append(k); v = s.Volume()/(math.pi*w['od']**2/4*L)
         if not s.isValid() or abs(v-1) > .25: bad.append((w['id'], s.isValid(), round(v, 3)))
-        add(gw, f"{w['id']:02d} {w['sig']}", s, w['col'])
-    print('电线', len(dv), '根，截面', sum(dv), '个；有问题的:', bad, round(time.time()-t, 1), 's')
+        add(gw, f"{w['cab']} 芯{w['id']:02d} {w['sig']}", s, w['col'])
+    print('电线', len(dv), '芯，截面', sum(dv), '个；有问题的:', bad, round(time.time()-t, 1), 's')
     F = GEO['ffc']; sl, sw, _, _ = ffc.trough(0, 120)
     add(gc, '软排线 固定段', strip(*F['outer'], F['w']), '#e9e6df'); add(gc, '软排线 月亮段', strip(*F['inner'], F['w']), '#e9e6df')
     add(gc, '软排线 槽里那段', strip(sl, sw, F['w']), '#e9e6df')

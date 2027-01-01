@@ -1,10 +1,10 @@
 /* 把“小方块清单”变成三维网格；电线变成圆管；软排线变成带子。坐标全是整机坐标（mm，月亮在 0°） */
 const T=THREE,b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
 const packed=g=>{const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(new Int16Array(b64(g.v)),4));G.setAttribute('normal',new T.BufferAttribute(new Int8Array(b64(g.n)),4,true));G.setIndex(new T.BufferAttribute(g.w===2?new Uint16Array(b64(g.i)):new Uint32Array(b64(g.i)),1));G.computeBoundingSphere();G.computeBoundingBox();return G};
-/* 材质：颜色, 金属度, 粗糙度, 归到哪一类 (b=电路板 p=塑料 m=金属 l=发光) */
+/* 材质：颜色, 金属度, 粗糙度, 归到哪一类 (b=电路板 p=塑料 m=金属 l=发光 q=插在插座上的插头) */
 const MAT={pcb_black:['#1b1e22',0,.42,'b'],pcb_green:['#1f7a4d',0,.4,'b'],pcb_green2:['#2a6a4c',0,.4,'b'],pcb_purple:['#6b3391',0,.4,'b'],pcb_blue:['#2059a6',0,.4,'b'],pcb_white:['#dfe0dc',0,.45,'b'],pcb_white2:['#d9dcd6',0,.45,'b'],pcb_red:['#b23434',0,.42,'b'],pcb_navy:['#1c4480',0,.4,'b'],led_pcb:['#efe9dc',0,.6,'b'],
 gold:['#dcb65c',1,.32,'m'],tin:['#ccd1d7',1,.38,'m'],steel:['#c3c8ce',1,.32,'m'],alu:['#d3d8dd',1,.42,'m'],cap_can:['#d3d8dd',1,.42,'m'],copper:['#d0824a',1,.36,'m'],esp_can:['#c9cdd2',1,.38,'m'],magnet:['#7d8794',1,.32,'m'],ant_cu:['#cf9450',1,.42,'m'],motor_blk:['#3a3e45',1,.46,'m'],motor_blk2:['#454a52',1,.42,'m'],
-chip:['#232529',0,.5,'p'],mark:['#e4e7ea',0,.8,'p'],dark:['#0d0e10',0,.7,'p'],void:['#060708',0,1,'p'],plastic_black:['#25272b',0,.5,'p'],plastic_yellow:['#f0b922',0,.5,'p'],plastic_white:['#f0efea',0,.5,'p'],sleeve:['#f0efea',0,.5,'p'],term_green:['#35a860',0,.5,'p'],ceramic:['#cdbb9d',0,.6,'p'],ferrite:['#565a61',0,.6,'p'],ferrite2:['#767b83',0,.55,'p'],tant:['#dda947',0,.5,'p'],lens:['#fff6dc',0,.3,'p'],led_r:['#e8473c',0,.4,'p'],led_g:['#3bd877',0,.4,'p'],ant_sub:['#2a7350',0,.5,'p'],spk_body:['#2c2e33',0,.55,'p'],rubber:['#34363a',0,.9,'p'],cone:['#474a50',0,.85,'p'],glass:['#0c1016',0,.12,'p'],oled_on:['#0c1420',0,.2,'p'],fuse:['#4b9b6c',0,.5,'p'],shunt:['#34353a',0,.5,'p'],silpad:['#a9bfd1',0,.8,'p'],pcb_tan:['#caa26a',0,.6,'p'],ptc_y:['#e8b13a',0,.45,'p'],led_on:['#fff2da',0,.4,'l']};
+chip:['#232529',0,.5,'p'],mark:['#e4e7ea',0,.8,'p'],dark:['#0d0e10',0,.7,'p'],void:['#060708',0,1,'p'],plastic_black:['#25272b',0,.5,'p'],plastic_yellow:['#f0b922',0,.5,'p'],plastic_white:['#f0efea',0,.5,'p'],sleeve:['#f0efea',0,.5,'p'],term_green:['#35a860',0,.5,'p'],ceramic:['#cdbb9d',0,.6,'p'],ferrite:['#565a61',0,.6,'p'],ferrite2:['#767b83',0,.55,'p'],tant:['#dda947',0,.5,'p'],lens:['#fff6dc',0,.3,'p'],led_r:['#e8473c',0,.4,'p'],led_g:['#3bd877',0,.4,'p'],ant_sub:['#2a7350',0,.5,'p'],spk_body:['#2c2e33',0,.55,'p'],rubber:['#34363a',0,.9,'p'],cone:['#474a50',0,.85,'p'],glass:['#0c1016',0,.12,'p'],oled_on:['#0c1420',0,.2,'p'],fuse:['#4b9b6c',0,.5,'p'],shunt:['#34353a',0,.5,'p'],silpad:['#a9bfd1',0,.8,'p'],plug:['#e6e1d3',0,.55,'q'],plug_tin:['#ccd1d7',0,.4,'q'],pcb_tan:['#caa26a',0,.6,'p'],ptc_y:['#e8b13a',0,.45,'p'],led_on:['#fff2da',0,.4,'l']};
 const lin3=h=>{const c=new T.Color(h);return [c.r,c.g,c.b]};
 class Bag{
   constructor(){this.p=[];this.n=[];this.c=[];this.u=[];this.i=[]}
@@ -20,10 +20,10 @@ class Bag{
   geo(){const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(this.p,3));G.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));G.setAttribute('color',new T.Float32BufferAttribute(this.c,3));G.setAttribute('uv',new T.Float32BufferAttribute(this.u,2));G.setIndex(this.i);G.computeBoundingSphere();G.computeBoundingBox();return G}
 }
 const rot2=(a,x,y)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
-/* 一个模块 → {b,p,m,l} 四个网格（已经摆到整机坐标） */
-function moduleGeo(M){
-  const B={b:new Bag,p:new Bag,m:new Bag,l:new Bag},A=M.A;
-  for(const q of M.p){const mt=MAT[q[1]]||MAT.chip,g=B[mt[3]],col=lin3(mt[0]),uv=mt[3]==='b',k0=g.p.length,t=q[0];
+/* 一个模块 → 几个网格（已经摆到整机坐标）。tx：自己画的板有真实板面贴图，正反面和板边各取图上自己那一块，单独放进 f */
+function moduleGeo(M,tx){
+  const B={f:new Bag,b:new Bag,p:new Bag,m:new Bag,l:new Bag,q:new Bag},A=M.A;
+  for(const q of M.p){const mt=MAT[q[1]]||MAT.chip,fx=tx&&q[0]==='m'&&q[1]==='pcb_green',g=fx?B.f:B[mt[3]],col=lin3(mt[0]),uv=mt[3]==='b',k0=g.p.length,t=q[0];
     if(t==='b'){g.box(q[2],q[3],q[4],q[5],q[6],q[7],col,uv,mt[3]!=='b'&&Math.min(q[3]-q[2],q[5]-q[4],q[7]-q[6])>.75)}
     else if(t==='q'){const [cx,cy,lr,lt,a,z0,z1]=q.slice(2,9),r=a*Math.PI/180;g.box(-lr/2,lr/2,-lt/2,lt/2,z0,z1,col,uv,Math.min(lr,lt,z1-z0)>.75);g.xf(k0,(x,y,z,n)=>{const [u,v]=rot2(r,x,y);return n?[u,v,z]:[u+cx,v+cy,z]},(x,y,z)=>{const [u,v]=rot2(r,x,y);return [u,v,z]})}
     else if(t==='c')g.ring(q[2],q[3],q[4],q[5],q[6],q[8]||0,col,0,uv);
@@ -32,7 +32,7 @@ function moduleGeo(M){
       const N=P.length;for(let i=0;i<N;i++){const a=P[i],b=P[(i+1)%N],k=g.p.length/3;for(const [e,y] of [[a,y0],[b,y0],[b,y1],[a,y1]]){g.p.push(cx+e[0],y,cz+e[1]);g.n.push(e[2],0,e[3]);g.c.push(...col);g.u.push(.002,.002)}g.i.push(k,k+2,k+1,k,k+3,k+2)}
       g.poly(P.map(e=>[cx+e[0],y0,cz+e[1]]),[0,-1,0],col);g.poly(P.slice().reverse().map(e=>[cx+e[0],y1,cz+e[1]]),[0,1,0],col)}
     else if(t==='o'){const [cx,cy,a,b,z0,z1]=q.slice(2,8);g.ring(0,0,1,z0,z1,0,col,40);g.xf(k0,(x,y,z)=>[x*a+cx,y*b+cy,z],(x,y,z)=>{const l=Math.hypot(x/a,y/b,z)||1;return [x/a/l,y/b/l,z/l]})}
-    else if(t==='m'){const G=packed(q[2]),P=G.attributes.position,N=G.attributes.normal,k=g.p.length/3;for(let i=0;i<P.count;i++){const x=P.getX(i)/100,y=P.getY(i)/100;g.p.push(x,y,P.getZ(i)/100);g.n.push(N.getX(i),N.getY(i),N.getZ(i));g.c.push(...col);g.u.push(x/26,y/26)}for(const i of G.index.array)g.i.push(k+i)}
+    else if(t==='m'){const G=packed(q[2]),P=G.attributes.position,N=G.attributes.normal,k=g.p.length/3;for(let i=0;i<P.count;i++){const x=P.getX(i)/100,y=P.getY(i)/100;g.p.push(x,y,P.getZ(i)/100);g.n.push(N.getX(i),N.getY(i),N.getZ(i));if(fx){const z=N.getZ(i),u=(x-tx.x0)*tx.px,v=1-(tx.y1-y)*tx.px/tx.H;g.c.push(1,1,1);z>.5?g.u.push(u/tx.W,v):z<-.5?g.u.push((u+tx.bx)/tx.W,v):g.u.push(tx.ex/tx.W,.5)}else{g.c.push(...col);g.u.push(x/26,y/26)}}for(const i of G.index.array)g.i.push(k+i)}
   }
   for(const g of Object.values(B))g.xf(0,(x,y,z,n)=>[A[0][0]*x+A[0][1]*y+A[0][2]*z+(n?0:A[0][3]),A[1][0]*x+A[1][1]*y+A[1][2]*z+(n?0:A[1][3]),A[2][0]*x+A[2][1]*y+A[2][2]*z+(n?0:A[2][3])]);
   return B;
@@ -47,7 +47,7 @@ function textGeo(M,at){
   const p=[],n=[],u=[],c=[],I=[],A=M.A;for(const [s,x,y,z,size,rot,col] of M.txt){const a=at[s];if(!a)continue;const h=size*1.36,w=h*a[4],r=rot*Math.PI/180,k=p.length/3,cc=lin3(col);for(const [i,j] of [[0,0],[1,0],[1,1],[0,1]]){const [dx,dy]=rot2(r,(i-.5)*w,(j-.5)*h),X=x+dx,Y=y+dy,Z=z+.03;for(let q=0;q<3;q++)p.push(A[q][0]*X+A[q][1]*Y+A[q][2]*Z+A[q][3]);n.push(A[0][2],A[1][2],A[2][2]);u.push(i?a[2]:a[0],j?a[3]:a[1]);c.push(...cc)}I.push(k,k+1,k+2,k,k+2,k+3)}
   if(!I.length)return null;const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(p,3));G.setAttribute('normal',new T.Float32BufferAttribute(n,3));G.setAttribute('uv',new T.Float32BufferAttribute(u,2));G.setAttribute('color',new T.Float32BufferAttribute(c,3));G.setIndex(I);return G;
 }
-/* 电路板表面的走线花纹（装饰，不代表真实走线） */
+/* 买来的小板（雷达底板、屏幕、麦克风这些）表面的花纹：装饰，不代表真实走线。自己画的四块板用的是真实贴图 */
 function traceTex(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#b4b4b4';x.fillRect(0,0,512,512);let r=11;const R=()=>(r=(r*16807)%2147483647)/2147483647;x.lineCap='round';x.lineJoin='round';for(let k=0;k<74;k++){x.strokeStyle=R()>.5?'#c9c9c9':'#a6a6a6';x.lineWidth=1.6+R()*2.6;let X=Math.floor(R()*32)*16+8,Y=Math.floor(R()*32)*16+8;x.beginPath();x.moveTo(X,Y);const n=2+R()*4;let d=Math.floor(R()*8);for(let i=0;i<n;i++){d=(d+[-1,0,1][Math.floor(R()*3)]+8)%8;const L=(1+Math.floor(R()*5))*16;X+=[1,1,0,-1,-1,-1,0,1][d]*L;Y+=[0,1,1,1,0,-1,-1,-1][d]*L;x.lineTo(X,Y)}x.stroke();x.fillStyle='#d8d8d8';x.beginPath();x.arc(X,Y,3.4,0,7);x.fill();x.fillStyle='#7c7c7c';x.beginPath();x.arc(X,Y,1.5,0,7);x.fill()}x.fillStyle='#b4b4b4';x.fillRect(0,506,6,6);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t}
 /* 圆管：每根线一段，编号写进顶点里，电流和高亮由一张小数据图控制 */
 function wireGeo(list,seg=8){

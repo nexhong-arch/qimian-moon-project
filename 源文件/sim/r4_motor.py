@@ -19,7 +19,7 @@ def ang(off,th,**k):                                                            
 R['ecc']=[dict(off=o,err=round(math.degrees(max(abs((ang(o,t)+0)%math.pi if False else ang(o,t)) for t in np.linspace(0,2*np.pi,12,endpoint=False))),2)) for o in(0,.1,.25,.5,1.0)]
 m=.15*.9; R['spk_field_mT']=round(1e-7*m/(.040**3)*1000,2)                         # 喇叭磁钢漏磁（按 15% 漏出估）到编码器 40 mm
 # ---------- 2 月亮的转动惯量
-W=place(2); fill=dict(hub=.85,clamp_ring=1,deck=.85,cradle=.75,partition=1,lit=1,dark=1); Iz=0; mass=0; cx=np.zeros(3)
+W=place(); fill=dict(hub=.85,clamp_ring=1,deck=.85,cradle=.75,partition=1,lit=1,dark=1); Iz=0; mass=0; cx=np.zeros(3)
 for n in MC.ROTATE: q_=trimesh.load_mesh(f'../build/parts/{n}.ply'); q_.density=1.24e-6*fill[n]; I=q_.moment_inertia; c=q_.center_mass; Iz+=I[2,2]+q_.mass*(c[0]**2+c[1]**2); mass+=q_.mass; cx+=q_.mass*c
 for k in ROT: b=np.array(world(k,W).bounding_box()).reshape(2,3); c=b.mean(0); d=b[1]-b[0]; mk=M[k].mass/1000; Iz+=mk*(c[0]**2+c[1]**2+(d[0]**2+d[1]**2)/12); mass+=mk; cx+=mk*c
 J=Iz*1e-6; cx/=mass; R['inertia']=dict(J=round(J*1e6),mass_g=round(mass*1000),cg=[round(float(v),1) for v in cx]); print(R['inertia'],'g·cm² x10' )
@@ -49,7 +49,7 @@ def servo(move=90.,vmax=1.5,Tf=.007,Ts=.010,block=None,quiet=1.0,push=None,T=Non
 A,s=servo(90,hold=False); R['move']=dict(**s,curve=[[round(float(v),3) for v in r_[:3]] for r_ in A[::4]]); B,s2=servo(90,block=35); R['block']=dict(**s2,force_N=round(float(np.abs(B[:,4]).max())/.055,2),curve=[[round(float(v),3) for v in r_[:3]] for r_ in B[::4]])
 H_,s3=servo(20,hold=True,T=6); hold=H_[H_[:,0]>3,2]; O_,s4=servo(20,hold=False,T=6); rest=O_[O_[:,0]>4,2]; x_ant=.0102; R['jitter']=dict(hold_deg=round(float(np.ptp(hold)),3),hold_um=round(float(np.radians(np.ptp(hold)))*x_ant*1e6,1),off_deg=round(float(np.ptp(rest)),4),off_um=round(float(np.radians(np.ptp(rest)))*x_ant*1e6,1),heart_um=[100,500],breath_um=[4000,12000])
 _,s5=servo(90,Tf=.014,Ts=.018); _,s6=servo(90,Tf=.022,Ts=.025); R['stiff']=dict(x2=s5,x3=s6)
-bend=20/2*(1/MC.FFC_R1**2-1/MC.FFC_R2**2)*(MC.FFC_R1+MC.FFC_R2)/2; R['ffc_torque_mNm']=round(bend,3); R['reaction']=dict(motor_mNm=25.5,table_mNm=round(.5*.58*9.81*52,0))
+ri_,ro_=35.2,44.4; bend=20/2*(1/ri_**2-1/ro_**2)*(ri_+ro_)/2; R['ffc_torque_mNm']=round(bend,3); R['reaction']=dict(motor_mNm=25.5,table_mNm=round(.5*.58*9.81*52,0))
 # ---------- 4 振动：喇叭反作用力、橡胶脚共振（底座 0.58 kg，四脚 Ø8 硅胶约 2e5 N/m 每只）
 ms=.0012; k=4*2e5; M0=.58; f0=math.sqrt(k/M0)/2/math.pi; vib=[]
 for nm,f,x in(('白噪音（睡觉音量）',300,.02e-3),('闹铃（最大声）',400,.5e-3)): F=ms*(2*math.pi*f)**2*x; r=f/f0; H=1/math.sqrt((1-r*r)**2+(.2*r)**2); vib.append(dict(name=nm,F=round(F,3),um=round(F/k*H*1e6,3)))

@@ -7,7 +7,7 @@ def oriented(n):
     if n=='partition': m.apply_transform(Rx(-8)); m.apply_transform(Rx(90) if True else np.eye(4))      # 正面(灯面)贴床
     # insert_front / insert_rear 按装好时的朝向竖着打：定插头深度的面是竖直墙，不用搭桥
     if n=='clamp_ring': m.apply_transform(Rx(180))
-    if n in('charger_tray','inlet_tray'): m.apply_transform(Rx(180))              # 顶板朝下贴床
+    if n=='charger_tray': m.apply_transform(Rx(180))              # 顶板朝下贴床
     m.apply_translation([-m.bounds[:,0].mean(),-m.bounds[:,1].mean(),-m.bounds[0,2]]); return m
 if __name__=='__main__':
     for n in sys.argv[1:]:

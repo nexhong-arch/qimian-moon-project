@@ -1,0 +1,9 @@
+await openPcb(); const PL=eda.pcb_PrimitivePolyline,MP=eda.pcb_MathPolygon,PP=eda.pcb_PrimitivePad,FI=eda.pcb_PrimitiveFill;
+if(A.paths){ for(const p of await T(()=>PL.getAll())||[]) if(p.layer===11) await T(()=>PL.delete(p.primitiveId));
+out.made={}; for(const [k,s] of Object.entries(A.paths)){ const q=await T(async()=>MP.createPolygon(s)); if(!q){ out.bad.push('多边形不成立 '+k); continue; } const r=await T(()=>PL.create('',11,q,10)); out.made[k]=!!r; } }
+if(A.holes){ const own=new Set(); for(const c of await T(()=>eda.pcb_PrimitiveComponent.getAll())||[]) for(const p of await T(()=>eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(c.primitiveId))||[]) own.add(p.primitiveId); const old=(await T(()=>PP.getAll())||[]).filter(p=>!own.has(p.primitiveId)&&/^(H|YP|MK)\d+$/.test(p.padNumber||'')).map(p=>p.primitiveId); out.oldh=old.length; for(const i of old) await T(()=>PP.delete(i)); out.h=0;
+ const oh=(await T(()=>FI.getAll())||[]).filter(f=>f.layer===12); out.oldc=oh.length; if(oh.length) await T(()=>FI.delete(oh.map(x=>x.primitiveId)));
+ for(const [n,x,y,d] of A.holes){ const q=await T(async()=>MP.createPolygon(['CIRCLE',x,y,d/2])); const r=q&&await T(()=>FI.create(12,q,'',0,0.1,false)); if(r) out.h++; else out.bad.push('孔 '+n); } }
+if(A.fid){ out.m=[]; for(const [n,x,y] of A.fid){ let r=await T(()=>PP.create(1,n,x,y,0,['ELLIPSE',39.37,39.37],'',null,0,0,0,false,2,undefined,A.exp||null)); out.m.push(r&&[r.primitiveId,r.padNumber,r.x,r.y,r.padType,JSON.stringify(r.solderMaskAndPasteMaskExpansion)]); } }
+if(A.rail){ const o=(await T(()=>FI.getAll())||[]).filter(f=>f.layer!==12); out.oldf=o.length; if(o.length) await T(()=>FI.delete(o.map(x=>x.primitiveId))); out.f=0; for(const ly of [1,15,16,2]) for(const s of A.rail){ const q=await T(async()=>MP.createPolygon(s)); const r=q&&await T(()=>FI.create(ly,q,'',0,8,false)); if(r) out.f++; else out.bad.push('边框铜'); } }
+out.save=await T(()=>eda.pcb_Document.save()); out.ms=Date.now()-t0; return out;

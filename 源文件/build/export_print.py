@@ -10,7 +10,7 @@ def put(m,n):
     m.apply_translation([-m.bounds[:,0].mean(),-m.bounds[:,1].mean(),-m.bounds[0,2]]); m.merge_vertices(digits_vertex=5); m.update_faces(m.nondegenerate_faces()); m.remove_unreferenced_vertices()
     assert m.is_watertight and m.volume>0,n
     m.export(O/f'{n}.stl'); info[n]=dict(size=np.round(m.extents,2).tolist(),cm3=round(m.volume/1000,2),tri=len(m.faces),bodies=int(m.body_count))
-ORDER=['bowl','insert_front','insert_rear','charger_tray','inlet_tray','ring','deck','midplate','hub','retainer','clamp_ring','bracket','enc_tray','bush_in','bush_out','cover','lit','partition','cradle','dark','radar_pads']
+ORDER=['bowl','insert_front','insert_rear','charger_tray','spacer_main','spacer_front','spacer_inlet','ring','deck','midplate','hub','retainer','clamp_ring','bracket','enc_tray','bush_in','bush_out','cover','lit','partition','cradle','dark','radar_pads']
 FN={n:f'{i+1:02d}_{M.NAMES[n].replace(" ","").replace("（外壳）","")}' for i,n in enumerate(ORDER)}
 for n in ORDER: put(oriented(n),FN[n])
 for k,s in C.fit_rings(): put(mesh_of(one(s),0.01,0.05),'T1_'+k.replace(' ','_'))

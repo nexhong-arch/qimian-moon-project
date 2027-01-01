@@ -1,55 +1,52 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>掬月分电板 · 下单和焊接</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>掬月主板 · 下单和装机</title>
 <style>
-:root{--ink:#111418;--sub:#58616d;--line:#dde2e8;--acc:#1f6fff;--soft:#f3f5f8;--bg:#fff}
+:root{--ink:#111418;--sub:#58616d;--line:#dde2e8;--acc:#1f6fff;--sol:#d9480f;--soft:#f3f5f8;--bg:#fff}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:62px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 main,header,.nav>div,footer{max-width:1120px;margin:0 auto;padding:0 20px}header{padding-top:30px}h1{font-size:28px;line-height:1.25;margin:0 0 6px}header p{margin:0 0 6px;color:var(--sub)}
 .nav{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5;margin-top:14px}.nav>div{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.nav a{padding:12px 11px;white-space:nowrap;color:var(--ink);text-decoration:none;font-size:15px;border-bottom:2px solid transparent}.nav a:hover{border-color:var(--acc)}
 h2{font-size:22px;margin:40px 0 10px}h3{font-size:17px;margin:22px 0 6px}p{margin:0 0 10px}main a{color:var(--acc)}
 .warn{background:#fff1e8;border:1px solid #f1c3a4;border-radius:10px;padding:11px 14px;margin:12px 0;font-size:15.5px}
-.seg{display:inline-flex;border:1px solid var(--ink);border-radius:9px;overflow:hidden;margin:4px 0 10px}.seg button{font:inherit;font-size:15px;padding:7px 16px;border:0;background:#fff;color:var(--ink);cursor:pointer;min-height:40px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:9px;overflow:hidden;margin:4px 0 10px}.seg button{font:inherit;font-size:15px;padding:7px 16px;border:0;background:#fff;color:var(--ink);cursor:pointer;min-height:40px}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 button:focus-visible,a:focus-visible,g[data-w]:focus-visible,tr:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.scr{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#e9edf2}.scr svg{display:block;width:100%;height:auto;min-width:540px}.bk{display:none}body.back .fr{display:none}body.back .bk{display:block}
-.lb text{font-size:41px;font-weight:600;fill:#111418}.lb path{stroke:#c0392b;stroke-width:3.5;fill:none}.lb circle{fill:#c0392b}
+.pic{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.pic img{display:none;width:100%;height:auto}.pic img.on{display:block}
+.scr{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#e9edf2}.scr svg{display:block;width:100%;height:auto;min-width:540px}
 .cap{color:var(--sub);font-size:14.5px;margin:8px 0 0}
 ul,ol{margin:0 0 12px;padding-left:22px}li{margin:6px 0}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:600;text-align:left;color:var(--sub);font-size:13.5px;padding:6px 8px;border-bottom:1.5px solid var(--ink);white-space:nowrap}td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}td.n{font-weight:600}td strong{font-weight:600}.op td:first-child,.pin td:first-child{white-space:nowrap;color:var(--sub)}.op td:nth-child(2){font-weight:600;white-space:nowrap}
-tr[data-w]{cursor:pointer}tr[data-w]:hover td,tr.on td{background:#e8f0ff}td.gh{padding:16px 8px 6px;font-weight:600;border-bottom:1px solid var(--ink)}td.gh small{font-weight:400;color:var(--sub);font-size:14px;margin-left:8px}
-.no{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;border:1.4px solid #1a1c20;font-size:13px;font-weight:700}.sw{display:inline-block;width:18px;height:8px;border-radius:4px;border:1px solid #333;margin-right:6px;vertical-align:1px}td.c{white-space:nowrap}
-.pd{cursor:pointer}.pd text{font-size:29px;font-weight:700;text-anchor:middle;dominant-baseline:central}.pd circle{stroke:#fff;stroke-width:3}svg.sel .pd{opacity:.2}svg.sel .pd.on{opacity:1}svg.sel .pd.on circle{stroke:#ffb300;stroke-width:8}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:600;text-align:left;color:var(--sub);font-size:13.5px;padding:6px 8px;border-bottom:1.5px solid var(--ink);white-space:nowrap}td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}td strong{font-weight:600}td small{display:block;color:var(--sub);font-size:13.5px;line-height:1.45}.op td:first-child,.pin td:first-child{white-space:nowrap;color:var(--sub)}.op td:nth-child(2){font-weight:600;white-space:nowrap}
+tr[data-w]{cursor:pointer}tr[data-w]:hover td,tr.on td{background:#e8f0ff}td.gh{padding:16px 8px 6px;font-weight:600;border-bottom:1px solid var(--ink)}td.gh small{display:inline;font-weight:400;font-size:14px;margin-left:8px}
+.no{display:inline-grid;place-items:center;min-width:38px;height:27px;padding:0 6px;border-radius:14px;font-size:13.5px;font-weight:700;color:#fff;background:var(--acc)}.no.s{background:var(--sol)}.key{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:15px;margin:0 0 10px}.key span{display:flex;align-items:center;gap:7px}td.s b{color:var(--sol);font-weight:600}
+.pd{cursor:pointer}.pd rect{fill:var(--acc);stroke:#fff;stroke-width:5}.pd.s rect{fill:var(--sol)}.pd text{font-size:44px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:#fff}svg.sel .pd{opacity:.18}svg.sel .pd.on{opacity:1}svg.sel .pd.on rect{stroke:#ffd43b;stroke-width:9}.jn{display:none;stroke:#ffd43b;stroke-width:9;stroke-dasharray:22 14;fill:none}.jn.on{display:block}
 .inf{min-height:46px;margin:8px 0 14px;padding:10px 14px;border-radius:10px;background:var(--soft);font-size:15px}.inf.on{background:#e8f0ff}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}ol.st{padding-left:24px}ol.st li{margin:9px 0}ol.st b{white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}ol.st{padding-left:24px}ol.st li{margin:9px 0}ol.st b,li b{font-weight:600}
 footer{margin-top:40px;padding-top:18px;padding-bottom:50px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
 @media(max-width:820px){.two{grid-template-columns:1fr}h1{font-size:24px}main,header,.nav>div,footer{padding-left:14px;padding-right:14px}td,th{padding-left:5px;padding-right:5px}}
-@media(max-width:520px){table{font-size:14px}.no{width:24px;height:24px;font-size:12px}td.c .sw{display:block;margin:0 0 3px}.op td:nth-child(2){white-space:normal}}
-@media print{@page{size:A4;margin:12mm}.nav,.seg,.inf{display:none!important}.bk{display:block!important;margin-top:8px}body{font-size:11.5px}h1{font-size:20px}h2{font-size:16px;margin:14px 0 6px;break-after:avoid}table{font-size:10.5px}td,th{padding:3px 5px}.scr{border:0}.scr svg{min-width:0}tr,.warn{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:520px){table{font-size:14px}.op td:nth-child(2){white-space:normal}.seg button{padding:7px 12px}}
+@media print{@page{size:A4;margin:12mm}.nav,.seg,.inf{display:none!important}.pic img{display:block!important;max-width:48%;float:left}body{font-size:11.5px}h1{font-size:20px}h2{font-size:16px;margin:14px 0 6px;break-after:avoid;clear:both}table{font-size:10.5px}td,th{padding:3px 5px}.scr{border:0}.scr svg{min-width:0;max-width:150mm}tr,.warn{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<header><h1>掬月分电板 · 下单和焊接</h1><p>四层板，{{SIZE}} 毫米。{{NP}} 个元件由厂家贴好，你只焊 {{NW}} 根线、插一条软排线。5V 降压已经做在板上，不用再买单独的降压板。</p></header>
-<nav class="nav"><div><a href="#board">板子</a><a href="#order">下单</a><a href="#first">第一次通电</a><a href="#wires">焊线</a><a href="#fit">装进机器</a><a href="#code">程序</a><a href="#check">查过什么</a></div></nav>
+<header><h1>掬月主板 · 下单和装机</h1><p>主控、功放、电机驱动、5V 降压、取电都在这张板上，{{NP}} 个元件由厂家贴好。四块小板拼成一张下单，到手掰开就能用。上一版底座里有 56 根线要焊，现在插 9 根线、一条软排线就行。</p></header>
+<nav class="nav"><div><a href="#board">板子</a><a href="#order">下单</a><a href="#first">第一次通电</a><a href="#wires">插线</a><a href="#fit">装进机器</a><a href="#code">程序</a><a href="#check">查过什么</a></div></nav>
 <main>
-<p class="warn"><b>还没下单，也没通过电。</b>先把洞洞板样机通上电，量过灯带电压和真实电流，再下这块板。那时候要改，改图不花钱。</p>
-<section id="board"><h2>板子</h2><div class="seg" role="group" aria-label="看哪一面"><button id="bf" aria-pressed="true">正面</button><button id="bb" aria-pressed="false">背面</button></div>
-<div class="scr fr">{{FRONT}}</div><div class="scr bk">{{BACK}}</div>
-<p class="cap fr">图是从打板文件直接画出来的：金色是露铜的焊盘，白色是板上印的字。</p><p class="cap bk">背面一个元件都没有，只有线头穿出来的孔。</p></section>
+<p class="warn"><b>还没下单，也没通过电。</b>下单前先量两样东西，不对的话现在改图不花钱：灯带接 5V 亮不亮；喇叭用万用表量，是不是 4–8 欧。</p>
+<section id="board"><h2>板子</h2><div class="seg" role="group" aria-label="看哪一面"><button data-p="a" aria-pressed="true">贴好的样子</button><button data-p="b" aria-pressed="false">正面</button><button data-p="c" aria-pressed="false">背面</button></div>
+<div class="pic">{{PICS}}</div><p class="cap">图是按打板文件和元件的真实外形画的。左边大的是主板，右边从上到下是前插口板、月亮板、进线板。</p></section>
 <section id="order"><h2>下单</h2>
-<h3>怎么传文件</h3>
-<ol><li><b>网页下单（最稳）</b>：在嘉立创的 PCB 下单页上传“分电板-打板文件.zip”。勾上 SMT 贴片以后，再上传“分电板-元件清单.xlsx”和“分电板-贴片坐标.csv”。</li><li><b>从软件里下单</b>：嘉立创EDA 专业版打开工程“栖眠掬月-分电板”，进“分电板PCB”，点上面菜单的“下单 → PCB下单”。要登录你自己的嘉立创账号。</li></ol>
+<h3>怎么传文件</h3><ol>{{UP}}</ol>
 <h3>选项照这个填</h3><div class="tw"><table class="op"><tbody>{{OPTS}}</tbody></table></div>
-<h3>付款前再看四件事</h3><ul>{{LOOK}}</ul>
-<p class="cap">价格以下单页面为准，这里没有算。嘉立创有免费打样券，尺寸要求是 10×10 厘米以内，这块板压进去了；别的条件看下单页面。</p></section>
-<section id="first"><h2>第一次通电：先只测降压</h2><p>板上的 5V 降压和后面所有东西之间，留了一个断开点 JP1。没确认 5.1V 之前别焊它，这样降压有问题也烧不到主控和雷达。</p>
-<ol class="st">{{FIRST}}</ol><p class="warn">{{BAD}}</p></section>
-<section id="wires"><h2>焊线</h2><ul><li>圆的接正极或信号，方的接地。</li><li>用 60 W 以上的烙铁、刀头。粗线孔连着大片铜，散热快，小烙铁化不开。</li><li>线从正面插。背面露头别超过 0.8 毫米，板底离中层板只有 1 毫米。</li><li>按下面的顺序从里往外焊，外面的线不会挡住里面的。</li><li>先在桌上把分电板这一头全焊好。另一头等装进机器再接。</li></ul>
-<div class="scr">{{ZONE}}</div><div id="info" class="inf" aria-live="polite">点图上的编号或下面的一行，看它接到哪。</div>
-<div class="tw"><table><thead><tr><th>号</th><th>板上的字</th><th>另一头接到</th><th>线</th><th class="n">剪多长</th></tr></thead><tbody>{{ROWS}}</tbody></table></div><p class="cap">编号和整机仿真、接线表里一样。剪多长的单位是毫米，已经留了余量。</p></section>
-<section id="fit"><h2>装进机器</h2><ul>{{FIT}}</ul></section>
-<section id="code"><h2>程序要用的脚</h2><div class="tw"><table class="pin"><tbody>{{PINS}}</tbody></table></div><h3>两个测温点换算成电压</h3><div class="tw"><table><thead><tr><th>测哪里</th><th>到多少度断开</th><th>脚上电压</th><th>降到多少度再开</th><th>脚上电压</th></tr></thead><tbody>{{NTC}}</tbody></table></div><p class="cap">越热电压越低。断开后至少停 20 分钟再开。测温电阻断了会读到 3.3V 左右，短路会读到 0V，两种都要当成故障，把对应的口关掉。</p></section>
+<h3>付款前再看几件事</h3><ul>{{LOOK}}</ul><p class="cap">{{COST}}</p></section>
+<section id="first"><h2>第一次通电：先接电脑</h2><p>电脑的口只给 5V，接错了也不容易烧。确认正常，再换 45W 充电头。</p><ol class="st">{{FIRST}}</ol><p class="warn">{{BAD}}</p></section>
+<section id="wires"><h2>插线</h2><p class="key"><span><b class="no">L1</b>两头都是插的</span><span><b class="no s">L3</b>这头插，另一头要焊</span></p>
+<div class="scr">{{TOP}}</div><div id="info" class="inf" aria-live="polite">点图上的编号或下面的一行，看它从哪插到哪。</div>
+<div class="tw"><table><thead><tr><th>线</th><th>插哪个座</th><th>另一头</th><th>买什么线</th></tr></thead><tbody>{{ROWS}}</tbody></table></div>
+<h3>买线和插线要注意的</h3><ul>{{WIRE}}</ul></section>
+<section id="fit"><h2>装进机器</h2><ol class="st">{{FIT}}</ol></section>
+<section id="code"><h2>程序要用的脚</h2><div class="tw"><table class="pin"><tbody>{{PINS}}</tbody></table></div><h3>两个测温点换算成电压</h3><div class="tw"><table><thead><tr><th>测哪里</th><th>到多少度动作</th><th>脚上电压</th><th>降到多少度恢复</th><th>脚上电压</th></tr></thead><tbody>{{NTC}}</tbody></table></div><p class="cap">越热电压越低。断开后至少停 20 分钟再开。测温头断了会读到 3.3V 左右，短路会读到 0V，两种都要当成故障，把对应的口关掉。</p></section>
 <section id="check"><h2>查过什么，没查什么</h2><div class="two"><div><h3>电脑上查过的</h3><ul>{{DONE}}</ul></div><div><h3>还没验证的</h3><ul>{{TODO}}</ul></div></div></section>
 </main>
-<footer>原理图在“分电板-原理图.pdf”。“分电板-嘉立创工程.epro2”是工程备份，换了电脑可以在嘉立创EDA 专业版里导入。</footer>
+<footer>原理图在“主板-原理图.pdf”。“主板-嘉立创工程.epro2”是工程备份，换了电脑可以在嘉立创EDA 专业版里导入。每根线里每一芯接哪，看“接线表.csv”。</footer>
 <script>
 (()=>{const I={{INFO}},$=s=>[...document.querySelectorAll(s)],inf=document.getElementById('info'),T0=inf.textContent;let cur=null;
-const pick=id=>{cur=cur===id?null:id;$('[data-w]').forEach(e=>e.classList.toggle('on',e.dataset.w===cur));$('svg.zn').forEach(s=>s.classList.toggle('sel',!!cur));inf.textContent=cur?I[cur]:T0;inf.classList.toggle('on',!!cur)};
+const pick=id=>{cur=cur===id?null:id;$('[data-w],.jn').forEach(e=>e.classList.toggle('on',(e.dataset.w||e.dataset.j)===cur));$('svg.zn').forEach(s=>s.classList.toggle('sel',!!cur));inf.textContent=cur?I[cur]:T0;inf.classList.toggle('on',!!cur)};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-w]');if(t)pick(t.dataset.w);else if(cur&&!e.target.closest('a,button'))pick(cur)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest&&e.target.closest('g[data-w]');if(t){e.preventDefault();pick(t.dataset.w)}}if(e.key==='Escape'&&cur)pick(cur)});
-const f=document.getElementById('bf'),b=document.getElementById('bb'),side=k=>{document.body.classList.toggle('back',k);f.setAttribute('aria-pressed',!k);b.setAttribute('aria-pressed',k)};f.onclick=()=>side(false);b.onclick=()=>side(true);window.ready=1})();
+$('.seg button').forEach(b=>b.onclick=()=>{$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('.pic img').forEach(i=>i.classList.toggle('on',i.dataset.p===b.dataset.p))});window.ready=1})();
 </script></body></html>

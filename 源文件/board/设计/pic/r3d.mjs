@@ -1,0 +1,4 @@
+import {writeFileSync} from 'fs';import {pathToFileURL} from 'url';
+const {chromium}=await import('playwright');
+const J=JSON.parse(process.argv[2]);const b=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:800,height:600}});p.on('pageerror',e=>console.log('错',e.message));p.on('console',m=>{if(m.type()==='error')console.log('错',m.text().slice(0,300))});
+await p.goto(pathToFileURL('r3d.html').href);await p.waitForFunction('window.ready===1');for(const o of J){await p.evaluate(o=>go(o),o);const u=await p.evaluate(()=>document.querySelector('canvas').toDataURL('image/png'));writeFileSync(o.out,Buffer.from(u.split(',')[1],'base64'));console.log(o.out)}await b.close();

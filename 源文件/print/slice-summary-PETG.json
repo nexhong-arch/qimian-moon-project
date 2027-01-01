@@ -1,0 +1,41 @@
+{
+ "plates": [
+  {
+   "plate": 1,
+   "name": "01 先打·主色 试松紧和接口",
+   "minutes": 142,
+   "grams": 31.58,
+   "support_g": 0.1
+  },
+  {
+   "plate": 2,
+   "name": "02 碗·主色",
+   "minutes": 234,
+   "grams": 61.89,
+   "support_g": 2.0
+  },
+  {
+   "plate": 3,
+   "name": "03 水面·主色",
+   "minutes": 216,
+   "grams": 54.98,
+   "support_g": 0.1
+  },
+  {
+   "plate": 4,
+   "name": "04 结构件·任意色",
+   "minutes": 326,
+   "grams": 78.67,
+   "support_g": 0
+  },
+  {
+   "plate": 5,
+   "name": "05 底盖·深色",
+   "minutes": 121,
+   "grams": 30.48,
+   "support_g": 0
+  }
+ ],
+ "total_minutes": 1039,
+ "total_g": 257.6
+}

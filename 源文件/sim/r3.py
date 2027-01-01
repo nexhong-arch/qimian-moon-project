@@ -2,9 +2,11 @@
 import json, math, sys, numpy as np
 ETA=.95; ETA5=.94                                                                       # 快充小板按偏差的估；板上 5V 降压：芯片手册 500 kHz 效率曲线折到 15V，加上这颗电感的内阻、发烫后电阻变大和 15% 余量，约等于 94%。做出来都要量
 def P(c1=0,c2=0,c3=0,led=0,amp=.10,mot=0,esp=.12,radar=.14):                    # c1/c2/c3/led/mot: W；amp/esp/radar: A@5V
-    i5=esp+radar+led/5+amp+(c2+c3)/5; pin=c1/ETA+i5*5/ETA5+mot+.1
-    return dict(pd1=c1*(1/ETA-1)+(.06 if c1 else .02),bk5=i5*5*(1/ETA5-1)+.05,psb=.05+(pin/15)**2*.03+(c1/15)**2*.085+((c2/5)**2+(c3/5)**2)*.14,pdin=(pin/15)**2*.04+.03,esp=esp*5,amp=amp*5*.12+.02,foc=.05+mot*.12,mots=mot*.88,radar=radar*5,led=led)
-WORST={'充电':P(c1=20,c2=5,c3=2.5),'灯':P(led=2),'电机':P(mot=5),'只充 C1':P(c1=20),'只充 C2C3':P(c2=7.5,c3=7.5),'三口顶格':P(c1=20,c2=7.5,c3=7.5,led=1.2,amp=.2),'只监测':P(),'5V 口+灯+电机':P(c1=5,c2=7.5,c3=7.5,led=2,amp=.2,mot=1.3),'全开+电机':P(c1=20,c2=7.5,c3=7.5,led=1.2,amp=.2,mot=1.3),'灯+电机':P(led=2,mot=1.3),'C1 一半+C3+电机':P(c1=10,c3=5,amp=.2,mot=1.3)}          # 每种用法最热的地方不一样，监测点要都盯住
+    i5=esp+radar+led/5+amp+(c2+c3)/5; pin=c1/ETA+i5*5/ETA5+mot+.1; q=(c2/5)**2+(c3/5)**2
+    return dict(pd1=c1*(1/ETA-1)+(.06 if c1 else .02),bk5=i5*5*(1/ETA5-1)+.05,
+        main=.05+(pin/15)**2*.022+(c1/15)**2*.117+q*.144+(radar+led/5)**2*.098,     # 测电流电阻、电子保险、三个开关、真实铜皮和插头：elec.loss() 在 140 种随机负载下算出来再拟合，最多差 0.01 W
+        inlet=(pin/15)**2*.036+.03,front=q*.015,esp=esp*5,amp=amp*5*.12+.02,foc=.05+mot*.12,mots=mot*.88,radar=radar*5,led=led)                    # esp 里含 3.3V 稳压那一份，它就挨着主控
+WORST={'充电':P(c1=20,c2=5,c3=2.5),'灯':P(led=2),'电机':P(mot=5),'只充 C1':P(c1=20),'只充 C2C3':P(c2=7.5,c3=7.5),'三口顶格':P(c1=20,c2=7.5,c3=7.5,led=1.2,amp=.2),'只监测':P(),'5V 口+灯+电机':P(c1=5,c2=7.5,c3=7.5,led=2,amp=.2,mot=1.3),'全开+电机':P(c1=20,c2=7.5,c3=7.5,led=1.2,amp=.2,mot=1.3),'灯+电机':P(led=2,mot=1.3),'C1 一半+C3+电机':P(c1=10,c3=5,amp=.2,mot=1.3),'C1+C3+电机':P(c1=20,c2=2.5,c3=7.5,amp=.2,mot=1.3)}          # 每种用法最热的地方不一样，监测点要都盯住
 def lin(t,pts): return float(np.interp(t,[p[0] for p in pts],[p[1] for p in pts]))
 PHONE=[(0,19),(30,19),(50,9),(90,3),(120,1),(150,.4),(600,.4)]; WATCH=[(0,5),(30,5),(75,2),(90,.3),(600,.3)]; BUDS=[(0,2.5),(30,2.5),(60,.5),(70,.1),(600,.1)]      # 分钟, W
 def night(t): return P(c1=lin(t,PHONE),c2=lin(t,WATCH),c3=lin(t,BUDS),led=lin(t,[(0,1.0),(30,1.0),(45,0)]),amp=lin(t,[(0,.2),(60,.2),(75,.1)]))
@@ -34,19 +36,19 @@ class Heat:
         d={}
         for n_,v in zip(s.n,T): d[n_]=max(d.get(n_,-99),float(v))
         return d
-KEEP=('bowl','insert_front','charger_tray','midplate','cover','bracket','partition','@pd1','@ntc','@bk5','@ntcb','@psb','@esp','@radar','@mots','@amp','外壳摸到')
-def guard(H,prof,minutes,Ta=25.,cut=65.,res=48.,wait=20.,dt=30.,on=True):
+KEEP=('bowl','insert_front','charger_tray','midplate','cover','bracket','partition','@pd1','@ntc','@bk5','@ntcb','@main','@esp','@radar','@mots','@amp','外壳摸到')
+def guard(H,prof,minutes,Ta=25.,cut=60.,res=46.,wait=20.,dt=30.,on=True):
     """带保护的一夜：测温头 ≥cut 关 C1，凉到 res 以下且至少等 wait 分钟才再开。返回曲线和开关次数"""
     i=H.n.index('@ntc'); x=np.zeros((len(H.S),len(H.tau))); out=[]; off=-1e9; c1=True; n=0; sw=[]
     for k in range(int(minutes*60/dt)+1):
         t=k*dt/60; p=prof(t); 
-        if not c1: b=P(); p=dict(p); d=p['pd1']-b['pd1']; p['pd1']=.0; p['bk5']=p['bk5']; p['psb']=min(p['psb'],.35); p['pdin']=min(p['pdin'],.05)
+        if not c1: b=P(); p=dict(p); d=p['pd1']-b['pd1']; p['pd1']=.0; p['bk5']=p['bk5']; p['main']=min(p['main'],.35); p['inlet']=min(p['inlet'],.06)
         x+=(np.array([p[q] for q in H.S])[:,None]-x)*(1-np.exp(-dt/H.tau)); T=Ta+np.einsum('jk,jki->i',x,H.A); out.append(T)
         if on and c1 and T[i]>=cut: c1=False; off=t; n+=1; sw.append((round(t,1),0))
         elif on and not c1 and T[i]<=res and t-off>=wait: c1=True; sw.append((round(t,1),1))
     return np.array(out),n,sw
 if __name__=='__main__':
-    R={}; TG=[t for t in sys.argv[1:]] or ['n_plain','n_foil_rfoil','n_foil_rfoil_nohs','b_foil_rfoil']
+    R={}; TG=[t for t in sys.argv[1:]] or ['n_plain','n_foil','n_foil_nohs','b_foil']
     ST={'整夜监测':P(),'灯全亮不关':P(led=2,amp=.2),'灯 60%':P(led=1.2,amp=.2),'C1 一直 20W':P(c1=20),'C1 20W+C2 5W+C3 2.5W 不停':P(c1=20,c2=5,c3=2.5),'C1 一直 10W':P(c1=10),'两个 5V 口都顶格 7.5W':P(c2=7.5,c3=7.5),'电机卡死 11W':P(mot=11),'电机卡死 1.3W':P(mot=1.3)}
     for tg in TG:
         H=Heat(tg); r={}; print('==',tg,'曲线拟合最大误差',round(H.err,2),'°C/W')

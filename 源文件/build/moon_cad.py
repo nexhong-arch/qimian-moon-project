@@ -1,9 +1,9 @@
-"""栖眠 · 掬月  第二版：外形不动，里面按五轮红蓝对抗的结论改  (CadQuery)
+"""栖眠 · 掬月  第三版：外形不动；主控、功放、驱动、取电都做进自己画的主板，Type-C 口做成两块插口小板，全部用插头线连  (CadQuery)
 单位 mm；z=0 是桌面；正面(充电口) 朝 -Y；月亮绕 Z 轴转动。
 所有零件都建在“装配位置”，导出打印件时再摆平。
 带 ★ 的尺寸来自照片估算或未购零件，打印前先用卡尺核对。
 """
-import math, numpy as np, cadquery as cq
+import json, math, os, numpy as np, cadquery as cq
 from cadquery import Vector as V
 
 P = dict(
@@ -27,6 +27,11 @@ P = dict(
 )
 P['zc'] = P['water']-P['sink']+P['R']*math.cos(math.radians(P['tilt']))   # 月心高度
 TOP = P['zc']+P['R']
+# ---- 四块电路板：外形和螺钉孔直接读画板数据（sim/boards.json）。板坐标是元件面朝上看；主板、前后插口板装机时元件朝下，所以 Y 反号
+BRD=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','sim','boards.json')))
+down=lambda L:[(x,-y) for x,y in L]
+MB_SCR=down(BRD['main']['screw']); FB_SCR=down(BRD['front']['screw']); IB_SCR=down(BRD['inlet']['screw']); MOON_SCR=[(-x,y) for x,y in BRD['moon']['screw']]          # 月亮板：板 X = -月亮局部 x，板 Y = 局部 z
+LEDGE_CUT=((-29.5,-10.5),(11.5,18.5)); MB_Z=21.0; FB_Z=20.2; MOON_Y=3.2                                          # 板子背面的高度：主板离中层板 1.0，前后插口板 1.8；月亮板离中隔板 2.0
 
 # ------------------------------------------------------------------ 基础工具
 def seg_line(a,b): return cq.Edge.makeLine(a,b)
@@ -87,13 +92,13 @@ def ripple(r):
     return P['water']-P['rip_low']+P['rip_amp']*(1-P['rip_dec']*k)*(0.5+0.5*np.cos(2*np.pi*ph))**P['rip_peak']
 
 # ------------------------------------------------------------------ 固定部分
-TABS=(50,118,230,310); BRK=(27,66,114,142,218,322); BRK_PSB=(66,114,142); POSTS=(45,135,225,315); R_TAB=54.5; R_BRK=64.6; R_POST=58.0; R_FOOT=53.0; FEET=(0,38,90,142,180,218,270,322)
+TABS=(50,118,230,310); BRK=(27,66,114,142,218,322); POSTS=(45,135,225,315); R_TAB=54.5; R_BRK=64.6; R_POST=58.0; R_FOOT=53.0; FEET=(0,38,90,142,180,218,270,322)
 def bowl():
     b,rl=bowl_shell(); solid=outer_solid(dr=0.6,z1=P['mid_z'][0])
     for a in BRK:                                                          # 中层板的支耳：下面 45°，不用支撑
         br=poly_rev([(61.4,22.0),(61.4,18.0),(74.5,4.9),(74.5,22.0)],angle=12.4,start=a-6.2).intersect(solid); x,y=pol(R_BRK,a)
         b=b.union(br).cut(cyl(x,y,2.6,11.5,22.1))
-    a=AMP_POS[1]; b=b.cut(sector(66.0,69.3,30.0,34.3,a-9.4,a+9.4))          # 承托台阶在功放板这里让一小段，板子才放得下去
+    for a0,a1 in LEDGE_CUT: b=b.cut(sector(66.0,69.0,29.5,34.3,a0,a1))      # 主板靠外的两段（圆角、天线）：承托台阶挖浅 0.9 mm，板子才放得下去
     for a in TABS:                                                         # 底盖的螺母耳：直接贴着热床打
         t=box(50.0,62.0,-6.5,6.5,5.0,8.6).edges('|Z and <X').fillet(3.0).intersect(ring(0,61.8,5.0,8.6)).rotate((0,0,0),(0,0,1),a); x,y=pol(R_TAB,a)
         b=b.union(t).cut(cyl(x,y,3.4,4.9,9)).cut(hexa(x,y,5.75,6.5,9,a))
@@ -120,8 +125,7 @@ def insert(n=3,rear=False):
     b=b.cut(pill_y(L-3.6,8.0,-pl+1.0,-40,0,z))                              # 背面让位：座子能贴到口上
     if not rear:
         b=b.cut(box(-27.9,-24.0,-pl+0.9,-40,13.4,15.9))                            # 20 宽快充小板的外角
-        b=b.cut(box(10.4,23.6,-pl+0.9,-40,18.3,20.6))                             # C3 母座板的两个角
-    else: b=b.cut(box(-10.45,10.45,-pl+0.9,-40,18.3,20.6))                    # 取电板的两个角
+    else: b=b.cut(box(-12.4,12.4,-pl+0.9,-40,18.3,20.6))                      # 进线板的两个角
     for i in range(n):
         x=(i-(n-1)/2)*P['port_pitch']; b=b.cut(cq.Workplane('XZ',origin=(x,-pl,z)).slot2D(13.2,7.4).extrude(12,taper=-7)).cut(pill_y(9.5,3.8,-90,-40,x,z))
     return b if not rear else b.rotate((0,0,0),(0,0,1),180)
@@ -131,9 +135,8 @@ def ring_fixed():
     for a in POSTS: x,y=pol(R_POST,a); b=b.cut(cyl(x,y,2.6,zb-1,zb+2.9))
     b=b.cut(box(-19.8,19.8,-75,-66.2,zb-1,zb+2.5))                          # 屏幕板上缘让位
     return b
-SLOTS=((54.8,55.5,9.0),(20,55.5,9.0),(-22,55.5,13.0),(196,55.5,10.0),(90,55.4,14.0))          # 走线口 (角度, 半径, 长)
-CT_SCR=((30.8,-51.0),(-30.8,-51.0),(30.8,-38.0),(-30.8,-38.0),(-1.7,-40.3)); IT_SCR=((15.0,44.0),(15.0,57.0),(-15.0,57.0))
-DRAIN=(64.0,42.0); AMP_POS=(58.6,-4.0); BK_POS=(58.0,160.4)
+SLOTS=((-56,55.5,9.0),)                                                      # 走线口 (角度, 半径, 长)：只剩屏幕那一根线要穿过中层板
+CT_SCR=((-30.8,-51.0),(-30.8,-38.0),(-1.7,-40.3)); DRAIN=(64.0,42.0)
 def midplate():
     z0,z1=P['mid_z']; b=ring(27.2,67.8,z0,z1); rs=P['seat_d']/2; top=P['ring_bot']-0.02
     b=b.union(ring(rs,33.5,z1-0.5,29.6)); b=b.union(ring(45.9,48.4,z1-0.5,top))
@@ -141,39 +144,55 @@ def midplate():
     a0=P['pin_a']+180; h=180-P['stop_deg']-3.0                              # 限位块：两端就是硬限位
     b=b.union(sector(rs+0.2,33.3,28.0,33.9,a0-h,a0+h))
     for a in POSTS: x,y=pol(R_POST,a); b=b.union(cyl(x,y,8.4,z1-0.5,top)).cut(cyl(x,y,3.4,z0-1,40))
-    for a in (36,206,294,326): b=b.union(box(48.0,60.0,-1.0,1.0,z1-0.5,z1+3.0).rotate((0,0,0),(0,0,1),a))     # 加强筋（分电板那一侧取消）
-    for a in BRK_PSB: x,y=pol(R_BRK,a); b=b.union(cyl(x,y,6.2,z1-0.5,z1+1.0))                                # 分电板垫高 1 mm，借中层板的三颗螺钉压住
-    for r,a in ((52.6,72.0),(52.6,131.0),(63.6,100.0)): x,y=pol(r,a); b=b.union(cyl(x,y,3.6,z1-0.5,z1+1.0))
+    for a in (6,36,56,88,124,158,180,206,294,326,346): b=b.union(box(48.0,60.0,-1.0,1.0,z1-0.5,z1+3.0).rotate((0,0,0),(0,0,1),a))     # 加强筋：上面没有电路板了，补成一圈
     for a in BRK: x,y=pol(R_BRK,a); b=b.cut(cyl(x,y,3.4,z0-1,z1+2))
     b=b.cut(box(-33,33,-90,-62.6,z0-1,60)).cut(box(-18.5,18.5,62.6,90,z0-1,60))
-    for x,y in CT_SCR: b=b.union(cyl(x,y,7.0,z1-0.5,z1+3.0 if math.hypot(x,y)>55 else z1+2.0)).cut(cyl(x,y,2.6,z0-1,z1+1.5))     # 充电托架：盲孔，不漏水
-    for x,y in IT_SCR: b=b.union(cyl(x,y,7.0,z1-0.5,z1+(2.0 if math.hypot(x,y)<50 else 0.9)).intersect(ring(30,49.2 if math.hypot(x,y)<50 else 67.8,z1-1,z1+3))).cut(cyl(x,y,2.6,z0-1,z1+(1.4 if math.hypot(x,y)<50 else 0.4)))
+    for x,y in MB_SCR+FB_SCR+IB_SCR+list(CT_SCR):                              # 三块板和快充托架的螺钉座：M3x6 从下往上拧，全是盲孔，上面不漏水。盘线槽里最多垫高 2 mm，再高会碰软排线
+        far=(x,y) in CT_SCR[:2]; k=cyl(x,y,7.0,z1-0.5,z1+2.0).union(cyl(x,y,7.0,z1-0.5,z1+3.2).cut(ring(33.4,46.0,z1+1.9,z1+9)))
+        b=b.union(k.cut(ring(0,rs+0.6,z1-1,z1+9))).cut(cyl(x,y,2.6,z0-1,z1+(2.4 if far else 1.5)))
     for a,r,L in SLOTS: x,y=pol(r,a); b=b.cut(slot_xy(L,6.4,z0-1,z1+1,x,y,a+90))
-    # 软排线：从水槽底钻下去，在外墙底下兜一个 U 形（滴水弯），再翻上来接分电板
+    # 软排线：从水槽底钻下去，在主板旁边兜一个弯（滴水弯：最低点比插座低 5 mm），再平着插进主板的排线座
     x,y=pol(FFC_R1,FFC_OUT); b=b.union(slot_xy(12.6,4.6,z1-0.5,z1+2.2,x,y,FFC_OUT+90).intersect(ring(40,46.2,z1-0.5,z1+3))).cut(slot_xy(9.8,2.0,z0-1,z1+3,x,y,FFC_OUT+90))    # 洞口一圈 2.2 高的坝
-    x,y=pol(FFC_R2,FFC_OUT); b=b.cut(slot_xy(9.4,2.2,z0-1,z1+1,x,y,FFC_OUT+90))
-    b=b.cut(box(-9.0,9.0,40.8,52.5,z0-1,z0+0.8))                            # 底面过线槽：取电板背后的五根线从这里走
     x,y=pol(DRAIN[1],DRAIN[0]); b=b.cut(cyl(x,y,4.6,z0-1,z1+1)).cut(cone(x,y,4.6,7.0,z1-0.9,z1+0.01))       # 泄水孔，底下有直通桌面的管子
     for a in (90,270): x,y=pol(31.3,a); b=b.cut(cyl(x,y,2.6,z0-1,28.6))      # 定子托的浮动螺钉
     for a in RET_SCR: x,y=pol(31.3,a); b=b.cut(cyl(x,y,2.1,23.2,30))
-    for (r,a),w,l in ((AMP_POS,19.4,17.8),(BK_POS,17.8,20.3)):              # 功放板、降压板四周的小挡块，板子用 0.7 mm 泡棉胶粘
-        x,y=pol(r,a)
-        for sx,sy in ((1,0),(-1,0),(0,1),(0,-1)):
-            if sx: f=box(*sorted((sx*(w/2+.2),sx*(w/2+(1.3 if sx>0 else .75)))),-2.5,2.5,z1-0.5,z1+1.6)
-            else: f=box(-2.0,2.0,*sorted((sy*(l/2+.2),sy*(l/2+1.2))),z1-0.5,z1+1.6)
-            if sy<0: continue                                                # 出线那一侧不挡
-            f=f.rotate((0,0,0),(0,0,1),a).translate((x,y,0)).intersect(ring(48.0,67.8,z1-0.5,z1+3))
-            if f.solids().size(): b=b.union(f)
     return b
-FFC_R1=44.6; FFC_R2=49.9
+FFC_R1=44.6
 RET_SCR=(45,135,225,315)
-FFC_IN=21.9; FFC_OUT=110.0
+FFC_IN=21.9; FFC_OUT=49.0
+def _plate(b,t,inset,drop=()):
+    """和电路板同外形的打印垫片：比板子小一圈，螺钉孔对齐，drop 里的地方挖掉"""
+    from shapely.geometry import Polygon, Point
+    g=Polygon(down(BRD[b]['outline'])).buffer(-inset); g=g.difference(Point(0,0).buffer(27.8,quad_segs=60))
+    for x,y in down(BRD[b]['screw']): g=g.difference(Point(x,y).buffer(1.75,quad_segs=12))
+    for q in drop: g=g.difference(q)
+    g=max(g.geoms,key=lambda k:k.area) if hasattr(g,'geoms') else g; g=g.buffer(-.8).buffer(.8).simplify(.02); g=max(g.geoms,key=lambda k:k.area) if hasattr(g,'geoms') else g
+    w=cq.Workplane('XY').polyline(list(g.exterior.coords)[:-1]).close().extrude(t)
+    for r in g.interiors: w=w.cut(cq.Workplane('XY',origin=(0,0,-1)).polyline(list(r.coords)[:-1]).close().extrude(t+2))
+    return w
+def _buck():
+    """5V 降压背后的垫片挖空，只留一圈 2 mm 的边：隔一层空气，热先在主板的铜里摊开，再传给中层板，塑料最热处低几度"""
+    from shapely.geometry import Polygon, Point, box as sb
+    q={p['ref']:p for p in BRD['main']['parts']}; x0,y0=q['U1']['x'],-q['U1']['y']; y1=-q['L1']['y']; s=min(MB_SCR,key=lambda p:math.hypot(p[0]-x0,p[1]-y0))
+    return sb(x0-7.5,y0-5,x0+12,y1+6).intersection(Polygon(down(BRD['main']['outline'])).buffer(-2.5)).difference(Point(*s).buffer(5.2))
+def spacer_main(): return _plate('main',P['mid_z'][0]-MB_Z,0.5,[_buck()]).translate((0,0,MB_Z))
+def _usb_tabs(b):
+    """Type-C 座子的外壳脚会从板子背面露头：垫片在这里挖空；最外面 2 mm 也让开，接口片的顶边在那儿"""
+    from shapely.geometry import box as sb, Point
+    o=[]
+    for p in BRD[b]['parts']:
+        if p['key']=='J_USBC':
+            sg=1 if round(p['rot'])==0 else -1                                    # 两块插口板的座子只有 0/180 度
+            for k in '1234': x,y=p['pin'][k][:2]; o.append(Point(p['x']+sg*x,-(p['y']+sg*y)).buffer(1.5,quad_segs=10))
+    s_=1 if b=='inlet' else -1; o.append(sb(-60,min(s_*62.5,s_*90),60,max(s_*62.5,s_*90))); return o
+def spacer_front(): return _plate('front',P['mid_z'][0]-FB_Z,0.4,_usb_tabs('front')).translate((0,0,FB_Z))
+def spacer_inlet(): return _plate('inlet',P['mid_z'][0]-FB_Z,0.4,_usb_tabs('inlet')).translate((0,0,FB_Z))
 def retainer():
     a0=P['pin_a']+180; h=180-P['stop_deg']-3.0; s0=a0+h+1.2; s1=a0-h-1.2+360; rs=P['seat_d']/2+0.1
     b=poly_rev([(rs,29.72),(34.0,29.72),(34.0,32.3),(27.2,32.3),(27.2,31.06),(rs,31.06)],angle=s1-s0,start=s0)
     for a in RET_SCR: x,y=pol(31.3,a); b=b.cut(cyl(x,y,2.9,29,33)).cut(cyl(x,y,5.0,30.8,33))
     return b
-MIC=(0.0,-38.0); FOC=(0.0,47.5,6.1); ESP_C=(36.0,-2.9,13.7)
+MIC=(0.0,-38.0)
 def cover():
     z0,z1=P['cover_z']; b=ring(0,61.0,z0,z1).edges('<Z').chamfer(0.8)
     for a in TABS: x,y=pol(R_TAB,a); b=b.cut(cyl(x,y,3.4,0,6)).cut(cone(x,y,6.6,3.2,z0-0.01,z0+1.7))
@@ -183,16 +202,6 @@ def cover():
     for i in range(-5,6): b=b.cut(slot_xy(19-abs(i)*0.9,2.2,z0-1,z1+1,sx,sy-3.0+i*4.4,0))
     for y in (-60,-54,-48,-42):                                             # 充电区进风
         for s in (-1,1): b=b.cut(slot_xy(13,2.2,z0-1,z1+1,s*15.0,y,0)) if abs(y)<56 else b
-    ex,ey,ez=ESP_C                                                          # 主控板：两根柱子托底，两侧各一只卡钩，两头挡块
-    for y in (-20.0,14.0): b=b.union(box(ex-3,ex+3,ey+y-4,ey+y+4,z1-0.3,ez))
-    for s in (-1,1):
-        hk=cq.Workplane('XZ',origin=(0,-4.3,0)).polyline([(14.2,z1-0.3),(17.2,z1-0.3),(15.8,ez-2),(15.8,ez+3.4),(14.9,ez+3.4),(13.2,ez+2.4),(13.2,ez+2.2),(14.2,ez+2.2)]).close().extrude(5.6)     # 让开没用到的脚位
-        b=b.union((hk if s>0 else hk.mirror('YZ')).translate((ex,0,0)))
-    for x0,x1 in ((ex-14.0,ex-10.6),(ex+10.6,ex+14.0)): b=b.union(box(x0,x1,ey+28.75,ey+30.4,z1-0.3,ez+1.8))
-    b=b.union(box(ex-1.6,ex+1.6,ey-30.4,ey-28.75,z1-0.3,ez+1.4))
-    fx,fy,fz=FOC
-    for x in (-11.55,11.55):                                                # 驱动板：四个垫柱，M2 自攻
-        for y in (-8.85,8.85): b=b.union(cyl(fx+x,fy+y,4.6,z1-0.3,fz)).cut(cyl(fx+x,fy+y,1.6,z0+0.8,fz+1))
     b=b.cut(cyl(MIC[0],MIC[1],2.0,0,10)).union(ring(7.3,8.5,z1-0.3,z1+1.2).cut(box(-4,4,-20,20,z1,z1+3)).translate((MIC[0],MIC[1],0)))      # 麦克风孔 + 定位圈
     x,y=pol(DRAIN[1],DRAIN[0]); b=b.union(cyl(x,y,6.8,z1-0.3,21.8)).cut(cyl(x,y,4.6,z0-1,22.5)).cut(cone(x,y,4.6,5.8,20.6,21.81))         # 泄水管：水直接落到桌面，不经过电路
     return b
@@ -207,33 +216,18 @@ def _un(L):
     return b
 def prism_y(pts,y0,y1): return cq.Workplane('XZ',origin=(0,y1,0)).polyline(pts).close().extrude(y1-y0)          # (x,z) 轮廓沿 y 拉伸
 def charger_tray():
-    """顶板贴住中层板底面，5 颗 M3 从下往上拧。左边是快充小板的滑槽，中间、右边是两块 5V 母座板；后面都有挡块"""
+    """C1 快充小板的滑槽：顶板贴住中层板底面，3 颗 M3x6 从下往上拧；小板从后面推进来，后面有挡块吃住 20 N 的插拔力"""
     L=[]; yb=PD_Y[1]; Q=lambda pts,y0,y1: prism_y(pts,y0,y1)
-    L+=[box(-18.4,21.4,-39.4,yb+4.2,20.0,22.0), box(-28.9,28.9,-39.4,yb-.2,20.0,22.0), box(-6.8,25.2,-43.5,-36.9,19.6,22.0)]       # 顶板
-    L+=[box(-28.9,-27.25,-57.5,yb-.2,12.2,22.0), box(-35.0,-27.25,-56.5,yb-.4,20.0,22.0), box(27.25,35.0,-56.5,yb-.4,20.0,22.0), box(23.0,28.0,-43.5,yb-.4,20.0,22.0)]      # 左墙、两侧挂耳
-    L+=[Q([(-27.6,12.0),(-27.6,13.8),(-25.7,13.8),(-25.7,12.9),(-26.6,12.0)],-57.5,yb-.2)]                      # 快充小板的下托边、上压边
+    L+=[box(-28.9,2.2,-39.4,yb-.2,20.0,22.0), box(-18.4,2.2,-39.4,yb+4.2,20.0,22.0), box(-6.8,2.2,-43.2,-36.9,19.3,22.0)]                 # 顶板
+    L+=[box(-28.9,-27.25,-57.5,yb-.2,12.2,22.0), box(-35.0,-27.25,-56.5,yb-.4,20.0,22.0)]                       # 左墙、挂耳
+    L+=[Q([(-27.6,12.0),(-27.6,13.8),(-25.7,13.8),(-25.7,12.9),(-26.6,12.0)],-57.5,yb-.2)]                      # 小板的下托边、上压边
     for y0,y1 in((-57.5,-50.0),(-44.0,-36.0)): L.append(Q([(-27.6,15.65),(-26.1,15.65),(-26.1,16.2),(-27.6,17.7)],y0,y1))
-    L+=[box(-6.8-1.6,-6.7,-43.5,-36.9,12.0,13.8), Q([(-6.7,15.65),(-7.9,15.65),(-7.9,16.2),(-6.7,17.4)],-43.5,-36.9)]
-    for a,c_ in((-10.7,-7.2),(-18.4,-14.1)): L.append(box(a,c_,yb+.2,yb+4.2,13.0,22.0))                         # 快充小板的后挡：20 N 的插拔力顶在这里
-    L.append(box(-6.8,-4.6,-43.5,-36.9,12.0,22.0)); L.append(box(4.6,6.8,-43.5,-36.9,16.6,22.0))                # C2 的后挡
-    for x0,x1 in((10.4,12.6),(21.4,23.6)): L.append(box(x0,x1,-43.5,-37.9,16.6,22.0))                           # C3 的后挡
-    for x0,x1 in((-6.2,-4.6),(4.6,6.2),(10.9,12.6),(21.4,23.1)): L.append(box(x0,x1,-45.1,-43.4,16.6,18.55))    # 两块母座板的后托
+    L+=[box(-6.8-1.6,-6.7,-43.2,-36.9,12.0,13.8), Q([(-6.7,15.65),(-7.9,15.65),(-7.9,16.2),(-6.7,17.4)],-43.2,-36.9)]
+    for a,c_ in((-10.7,-7.2),(-18.4,-14.1)): L.append(box(a,c_,yb+.2,yb+4.2,13.0,22.0))                         # 后挡
+    L.append(box(-6.8,-4.6,-43.2,-36.9,12.0,22.0))
     b=_un(L).intersect(bay_solid(0.6)).cut(box(-5.7,5.7,-36.7,-20,10,30))                                       # 让开电机托的横臂
-    for x,y in CT_SCR[:4]: b=b.cut(cyl(x,y,3.4,10,30)).cut(cyl(x,y,6.2,10,20.6))
-    x,y=CT_SCR[4]; b=b.cut(cyl(x,y,3.4,10,30)).cut(cone(x,y,6.4,3.2,19.59,21.2))                                # 中间这颗用沉头
-    return b
-IN_Y=(40.7,64.1)
-def inlet_tray():
-    L=[]; y0=IN_Y[0]
-    L.append(box(-11.9,11.9,y0-1.8,y0-.2,17.0,22.0))
-    for s in(-1,1):
-        X=lambda a,c: sorted((s*a,s*c)); Q=lambda pts,a,c: prism_y([(s*x,z) for x,z in pts],a,c)
-        L+=[box(*X(10.3,11.9),y0-1.8,59.5,17.0,22.0), Q([(10.5,17.0),(10.5,18.55),(8.8,18.55),(8.8,17.9),(9.7,17.0)],y0-.3,56.5)]
-        for a,c in((44.0,49.5),(53.0,58.5)): L.append(Q([(10.5,20.4),(9.3,20.4),(9.3,20.8),(10.5,22.0)],a,c))
-    L+=[box(11.8,18.8,y0-.2,60.8,20.2,22.0), box(-18.8,-11.8,52.4,60.8,20.2,22.0)]
-    b=_un(L).intersect(bay_solid(0.6))
-    for x,y in IT_SCR: b=b.cut(cyl(x,y,3.4,10,30)).cut(cyl(x,y,6.2,10,20.6))
-    x,y=pol(DRAIN[1],DRAIN[0]); b=b.cut(cyl(x,y,7.8,10,30))                    # 给泄水管让位
+    for x,y in CT_SCR[:2]: b=b.cut(cyl(x,y,3.4,10,30)).cut(cyl(x,y,6.2,10,20.0))
+    x,y=CT_SCR[2]; b=b.cut(cyl(x,y,3.4,10,30)).cut(cone(x,y,6.4,3.2,19.29,20.9))                                # 中间这颗用沉头
     return b
 def radar_pads():
     """雷达板垫柱：3.2 / 3.7 / 4.2 三种高度各四只；先用 3.7（天线到月壳正好接近 2.5 mm 的整数倍）"""
@@ -298,7 +292,7 @@ def dark():
     s=moonframe(s).intersect(above(Z_EDGE))
     nk=box(44,70,-0.5,1.5,-41.5,-31.5).cut(moon_solid(1.25).union(box(-1,1,-90,90,-1,1)))   # 开壳用的指甲槽：只挖外面 1.25，里面还有同色的底
     return s.cut(moonframe(nk))
-LED_ROWS=(-29.5,-10.0,10.0,32.5); RAD_HOLES=((17.5,24.7),(-17.5,24.7),(17.5,-37.5),(-17.5,-37.5)); UP_SCR=((26.3,-39.5),(-26.3,-39.5),(26.3,-20.0),(-26.3,-20.0)); FING=(90,30,150,-2,182)
+LED_ROWS=(-29.5,-10.0,10.0,32.5); LED_HOLES=((46.5,-19.8),(43.5,23.9)); RAD_HOLES=((17.5,24.7),(-17.5,24.7),(17.5,-37.5),(-17.5,-37.5)); UP_SCR=((26.3,-39.5),(-26.3,-39.5),(26.3,-20.0),(-26.3,-20.0)); FING=(90,30,150,-2,182)
 def arcring(r0,r1,y0,y1,a0,a1):    # 月亮局部坐标里的圆弧条
     p=poly_rev([(r0,0),(r1,0),(r1,y1-y0),(r0,y1-y0)],angle=a1-a0,start=a0); return p.rotate((0,0,0),(1,0,0),90).translate((0,y1,0))
 def partition():
@@ -311,8 +305,8 @@ def partition():
     for r,a in LIT_SCR: x,z=pol(r,a); b=b.cut(cq.Workplane('XZ',origin=(x,12,z)).circle(1.45).extrude(24))
     for x,z in RAD_HOLES: b=b.cut(cq.Workplane('XZ',origin=(x,5,z)).slot2D(6.4,3.4,90).extrude(10))
     for x,z in UP_SCR: b=b.cut(cq.Workplane('XZ',origin=(x,5,z)).circle(1.7).extrude(10)).cut(cq.Workplane(obj=cq.Solid.makeCone(3.2,1.6,1.7,V(x,-1.21,z),V(0,1,0))))
-    b=b.cut(cq.Workplane('XZ',origin=(40.0,5,-37.0)).slot2D(8.6,4.0,0).extrude(10))      # 灯线：挪到转接板这一侧，不再横穿雷达背面
-    for x0,x1,z0,z1 in ((23.0,24.4,-6,8),(42.4,43.8,-6,8)): b=b.union(box(x0,x1,1.0,3.4,z0,z1))                       # 转接板两侧的挡边
+    for x,z in LED_HOLES: b=b.cut(cq.Workplane('XZ',origin=(x,5,z)).slot2D(10.0,6.0,0).extrude(10))     # 灯线洞两个，就在灯带头上：1.25 的小插头（4.3×3.6）能穿过去，正面只露一小截线，不会在亮面上投影子
+    for x,z in MOON_SCR: b=b.union(cq.Workplane('XZ',origin=(x,MOON_Y,z)).circle(3.0).extrude(MOON_Y-1.0)).cut(cq.Workplane('XZ',origin=(x,MOON_Y+1,z)).circle(1.05).extrude(MOON_Y+1.4))     # 月亮板的两个螺钉座：M2.5x5，盲孔不漏光
     return moonframe(b).intersect(above(CRADLE_TOP+0.15))
 BUMP=0.50
 CRADLE_TOP=P['water']+4.0
@@ -349,26 +343,11 @@ def enc_tray():
     b=b.cut(slot_xy(3.4,2.8,0,20,0,22.0,90)).cut(slot_xy(3.4,2.8,0,20,0,-22.0,90))
     return b
 # ------------------------------------------------------------------ 占位零件（真实器件外包络）
-SPK=(-48.0,-18.8,-32.7,37.3); ESP=(22.0,50.0,-31.75,31.75); CHG=((-25.0,25.0,-60.4,-36.8,10.0,21.5),(-23.0,23.0,-65.6,-60.3,13.4,20.6))
+SPK=(-48.0,-18.8,-32.7,37.3)
 def hardware():
     h={}; mz=P['rotor_z']-P['mot_h']
     d,D,w=P['brg']; h['轴承 6809ZZ']=ring(d/2,D/2,P['brg_z'],P['brg_z']+w)
     h['2804 电机']=ring(3.2,P['mot_d']/2,mz,P['rotor_z']).union(ring(2.75,P['mag_d']/2,mz-P['mag_h'],mz))
-    h['AS5600 板']=box(-13.5,13.5,-13.5,13.5,7.35,8.95).union(box(-2.5,2.5,-2,2,8.95,10.5))
-    h['喇叭 70x30x17']=box(*SPK,4.5,21.5)
-    h['ESP32-S3 板']=box(ESP[0],ESP[1],ESP[2],ESP[3],5.8,21.6)
-    h['充电板预留']=box(*CHG[0]).union(box(*CHG[1]))
-    h['驱动板 SimpleFOC']=box(-13.3,13.3,37.0,58.0,5.6,15.6)
-    h['进线板预留']=box(-9,9,50.0,62.6,16.0,20.4)
-    zo=P['oled_z']; h['0.91 屏']=box(-19,19,-68.9,-67.7,zo-6,zo+6).union(box(-15,15,-70.4,-68.9,zo-5.75,zo+5.75))
-    h['功放 MAX98357A']=box(49.0,67.0,-9.5,9.5,24.2,33.6).rotate((0,0,0),(0,0,1),7.5)
-    h['降压板预留']=box(49.5,66.5,-11,11,24.2,32.2).rotate((0,0,0),(0,0,1),-18.5)
-    h['灯带驱动预留']=box(-66.0,-49.0,-13,13,24.2,33.4)
-    # 雷达总成（局部坐标）
-    r=box(-21,21,4.2,5.8,-43,29).union(box(-12.5,12.5,16.8,17.8,12.0,37.0)).union(box(-10.5,10.5,5.8,16.8,18.0,21.0)).union(box(-4.6,4.6,5.8,9.0,-45.5,-38)).union(box(6,14,5.8,19.8,-40,-37.5)).union(box(-6,5.0,5.8,19.8,-10,-7.5))
-    h['雷达总成']=moonframe(r)
-    for i,z in enumerate(LED_ROWS):
-        w=min(50.0,math.sqrt(55.5**2-(abs(z)+4.75)**2)); h[f'灯带{i+1}']=moonframe(box(-w,w,-3.4,-1.2,z-4.75,z+4.75))
     return h
 def screws_rot():
     h={}
@@ -380,6 +359,7 @@ def screws_rot():
     for i,(x,z) in enumerate(RAD_HOLES): h[f'雷达垫柱-{i}']=moonframe(cq.Workplane('XZ',origin=(x,4.9,z)).circle(2.6).circle(1.5).extrude(3.7))
     for i,(x,z) in enumerate(UP_SCR): h[f'立柱M3x8-{i}']=moonframe(cq.Workplane('XZ',origin=(x,6.8,z)).circle(1.45).extrude(8.0))
     for i,(r,a) in enumerate(LIT_SCR): x,z=pol(r,a); h[f'亮面M2.5x8-{i}']=moonframe(cq.Workplane('XZ',origin=(x,1.2,z)).circle(1.0).extrude(7.4).union(cq.Workplane('XZ',origin=(x,2.9,z)).circle(2.4).extrude(1.7)))
+    for i,(x,z) in enumerate(MOON_SCR): h[f'月亮板M2.5x5-{i}']=moonframe(cq.Workplane('XZ',origin=(x,MOON_Y+1.6,z)).circle(1.0).extrude(5.0).union(cq.Workplane('XZ',origin=(x,MOON_Y+3.44,z)).circle(2.3).extrude(1.8)))
     return h
 def screws_fix():
     h={}; mz=16.5
@@ -388,12 +368,12 @@ def screws_fix():
     for i,a in enumerate((45,135,225,315)): x,y=pol(9.5,a); h[f'定子M2.5x6-{i}']=cyl(x,y,2.5,13.5,19.5).union(cyl(x,y,4.5,11.2,13.5))
     for i,s in enumerate((-1,1)): h[f'编码器M2.5x10-{i}']=cyl(0,s*22,2.0,6.0,16.0).union(cyl(0,s*22,4.6,4.3+0.9,6.2))
     for i,a in enumerate(POSTS): x,y=pol(R_POST,a); h[f'水面M3x14-{i}']=cyl(x,y,2.5,22,36).union(cyl(x,y,5.5,19.6,22))
-    for i,a in enumerate(BRK): x,y=pol(R_BRK,a); u=2.6 if a in BRK_PSB else 0.0; h[f'中层M3x{12 if u else 10}-{i}']=cyl(x,y,2.5,14.0+u*.23,24+u).union(cyl(x,y,5.5,24+u,26+u))
+    for i,a in enumerate(BRK): x,y=pol(R_BRK,a); h[f'中层M3x10-{i}']=cyl(x,y,2.5,14.0,24).union(cyl(x,y,5.5,24,26))
     for i,a in enumerate(TABS): x,y=pol(R_TAB,a); h[f'底盖M3x6-{i}']=cyl(x,y,3.0,2.6,8.6); h[f'底盖螺母-{i}']=hexa(x,y,5.5,6.52,8.9,a).cut(cyl(x,y,3.0,0,10))
-    for i,(x,y) in enumerate(CT_SCR[:4]): h[f'充电托架M3x6-{i}']=cyl(x,y,2.6,18.6,25.0).union(cyl(x,y,5.5,18.6,20.6))
-    x,y=CT_SCR[4]; h['充电托架沉头M3x6-4']=cyl(x,y,2.6,19.7,25.2).union(cone(x,y,5.6,2.8,19.7,21.1))
-    for i,(x,y) in enumerate(IT_SCR): h[f'进线托架M3x6-{i}']=cyl(x,y,2.6,18.6,24.6 if math.hypot(x,y)<50 else 24.2).union(cyl(x,y,5.5,18.6,20.6))
-    for i,(x,y) in enumerate(((-11.55,-8.85),(11.55,-8.85),(-11.55,8.85),(11.55,8.85))): h[f'驱动板M2x5-{i}']=cyl(FOC[0]+x,FOC[1]+y,1.6,3.6,7.7).union(cyl(FOC[0]+x,FOC[1]+y,3.6,7.7,9.0))
+    dn=lambda x,y,z: cyl(x,y,2.6,z-.01,z+6.0).union(cyl(x,y,5.6,z-2.2,z))                                         # 从下往上拧的 M3x6：z = 头压着的那个面
+    for nm,S_,z in(('主板',MB_SCR,MB_Z-1.64),('前插口板',FB_SCR,FB_Z-1.64),('进线板',IB_SCR,FB_Z-1.64),('快充托架',CT_SCR[:2],20.0)):
+        for i,(x,y) in enumerate(S_): h[f'{nm}M3x6-{i}']=dn(x,y,z)
+    x,y=CT_SCR[2]; h['快充托架沉头M3x6']=cyl(x,y,2.6,19.4,25.3).union(cone(x,y,5.6,2.8,19.4,20.8))
     return h
 def feet():
     b=None
@@ -404,9 +384,9 @@ def ribbon(theta=0.0,w=7.0,t=0.35):
     ri,ro=35.0,44.6; ub=(ro-ri)/2; psi=lambda th:(C0+ri*(FFC_IN+th)+ro*FFC_OUT2)/(ri+ro); C0=0
     return ri,ro
 _z=P['H']-LIP; RIN_RING=float(bowl_r(_z))-P['wall']-0.25
-FIXED=dict(bowl=bowl,insert_front=lambda:insert(3),insert_rear=lambda:insert(1,True),ring=ring_fixed,midplate=midplate,retainer=retainer,cover=cover,bracket=bracket,enc_tray=enc_tray,charger_tray=charger_tray,inlet_tray=inlet_tray)
+FIXED=dict(bowl=bowl,insert_front=lambda:insert(3),insert_rear=lambda:insert(1,True),ring=ring_fixed,midplate=midplate,retainer=retainer,cover=cover,bracket=bracket,enc_tray=enc_tray,charger_tray=charger_tray,spacer_main=spacer_main,spacer_front=spacer_front,spacer_inlet=spacer_inlet)
 ROTATE=dict(hub=hub,clamp_ring=clamp_ring,deck=deck,cradle=cradle,partition=partition,lit=lit,dark=dark)
-NAMES=dict(bowl='碗（外壳）',insert_front='充电口片',insert_rear='进线口片',ring='水面外圈',midplate='中层板',retainer='轴承外压圈',cover='底盖',bracket='定子浮动托',enc_tray='编码器托',charger_tray='充电板托架',inlet_tray='进线板托架',radar_pads='雷达垫柱',hub='转轴套',clamp_ring='轴承内压环',deck='水面内盘',cradle='月座',partition='中隔板',lit='月亮亮面',dark='月亮暗面')
+NAMES=dict(bowl='碗（外壳）',insert_front='充电口片',insert_rear='进线口片',ring='水面外圈',midplate='中层板',retainer='轴承外压圈',cover='底盖',bracket='定子浮动托',enc_tray='编码器托',charger_tray='快充小板托架',spacer_main='主板垫片',spacer_front='前插口板垫片',spacer_inlet='进线板垫片',radar_pads='雷达垫柱',hub='转轴套',clamp_ring='轴承内压环',deck='水面内盘',cradle='月座',partition='中隔板',lit='月亮亮面',dark='月亮暗面')
 
 # ------------------------------------------------------------------ 没买轴承前的代用滑环（两件，抹一点润滑脂）
 def bush_in():
@@ -415,7 +395,7 @@ def bush_out():
     z=P['brg_z']; return ring(25.95,28.98,z,z+5.15)
 EXTRA=dict(bush_in=bush_in,bush_out=bush_out,radar_pads=radar_pads)
 NAMES.update(bush_in='代用轴承 内环',bush_out='代用轴承 外环')
-FFC_LEN=232.0                                                               # 槽内长度；两头各留引出段，用 350 mm 的软排线
+FFC_LEN=224.0                                                               # 槽内长度；两头各留引出段，用 300 mm 的软排线
 def ribbon(theta=0.0,n=160):
     """盘线：里端跟着月亮转，外端固定在中层板，中间一个 U 形回弯。返回折线(xy)、里圈/外圈占用角度"""
     ri,ro=35.2,44.4; ub=(ro-ri)/2; pi=-math.radians(FFC_IN+theta); po=-math.radians(FFC_OUT)

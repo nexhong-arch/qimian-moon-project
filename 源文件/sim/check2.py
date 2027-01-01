@@ -1,9 +1,9 @@
-"""第二版复查：outer=外观没变；sweep=真实模块+电线+软排线转 ±170°；path=能不能装进去"""
+"""第三版复查：outer=外观没变；sweep=真实模块+电线+软排线转 ±170°；path=能不能装进去"""
 import sys, json, math, time, numpy as np, manifold3d as m3, trimesh
 from pathlib import Path
 from multiprocessing import get_context
 from voxel import load; from layout import *; import wires
-BD='../build'; W=place(2); bb=lambda a: np.array(a.bounding_box()).reshape(2,3); U=lambda l: m3.Manifold.batch_boolean(list(l),m3.OpType.Add); t0=time.time()
+BD='../build'; W=place(); bb=lambda a: np.array(a.bounding_box()).reshape(2,3); U=lambda l: m3.Manifold.batch_boolean(list(l),m3.OpType.Add); t0=time.time()
 part=lambda n,bd=BD: load(f'{bd}/parts/{n}.ply')
 def screws(g): return {p.stem.split('__')[1]:load(p) for p in Path(BD+'/hw').glob(g+'__*.ply')}
 def outer():
@@ -36,7 +36,7 @@ def sweep():
     for th in list(np.arange(-ST,ST+.1,2.5))+[s*(ST+j) for s in(-1,1) for j in(2,4,6)]: a=RU.rotate([0,0,float(th)]); rows.append((float(th),round((a^FU).volume(),3),round((RM.rotate([0,0,float(th)])^FU).volume(),3),round((a^FM).volume(),3)))
     ins=[r for r in rows if abs(r[0])<=ST]; g=[(th,round(RU.rotate([0,0,th]).min_gap(FU,3.0),2)) for th in(-ST,-85,0,85,ST)]; ok=max(max(r[1:]) for r in ins)<.05 and all(r[1]>.3 for r in rows if abs(r[0])>ST)
     print('转动扫掠',len(ins),'个角度（含真实模块、电线）最大干涉',[max(r[i] for r in ins) for i in(1,2,3)],'mm3；超过 170° 被挡块顶住:',all(r[1]>.3 for r in rows if abs(r[0])>ST),'；最小间隙 mm',g); return ok
-THR=[(r'^定子M2.5',r'^mots$'),(r'^转子M2.5',r'^motr$'),(r'^雷达M2.5',r'^rbase$'),(r'^立柱M3',r'^cradle$'),(r'^限位销',r'^(deck|cradle)$'),(r'^内压环M2',r'^hub$'),(r'^水面M3',r'^ring$'),(r'^浮动M3',r'^midplate$'),(r'^中层M3',r'^bowl$'),(r'^M3螺母',r'^hub$'),(r'^驱动板M2',r'^(cover|foc)$'),(r'^充电托架',r'^midplate$'),(r'^进线托架',r'^midplate$'),(r'^外压圈M2.5',r'^midplate$'),(r'^编码器M2.5',r'^bracket$'),(r'^亮面M2.5',r'^(partition|lit)$'),(r'^底盖M3',r'^底盖螺母'),(r'^rbase$',r'^ld$')]
+THR=[(r'^定子M2.5',r'^mots$'),(r'^转子M2.5',r'^motr$'),(r'^雷达M2.5',r'^rbase$'),(r'^立柱M3',r'^cradle$'),(r'^限位销',r'^(deck|cradle)$'),(r'^内压环M2',r'^hub$'),(r'^水面M3',r'^ring$'),(r'^浮动M3',r'^midplate$'),(r'^中层M3',r'^bowl$'),(r'^M3螺母',r'^hub$'),(r'^(主板|前插口板|进线板|快充托架)(沉头)?M3',r'^midplate$'),(r'^月亮板M2.5',r'^partition$'),(r'^外压圈M2.5',r'^midplate$'),(r'^编码器M2.5',r'^bracket$'),(r'^亮面M2.5',r'^(partition|lit)$'),(r'^底盖M3',r'^底盖螺母'),(r'^rbase$',r'^ld$')]          # 螺纹咬进去的地方：允许重叠
 def static():
     import itertools,re
     F={n:part(n) for n in MC.FIXED}; R={n:part(n) for n in MC.ROTATE}; F.update(screws('sf')); R.update(screws('sr'))
@@ -52,15 +52,15 @@ def static():
     for nm,o in(('不动的零件之间',pr(F)),('转动的零件之间',pr(R)),('转动 对 不动',pr(R,F))): print(nm+f'（{len(F)}+{len(R)} 件）:',*(o or ['无干涉']),sep='\n   '); ok&=not o
     return ok
 def path():
-    F={n:part(n) for n in MC.FIXED}; H={k:world(k,W) for k in W}; bad=[]
+    """能不能装进去：每一步都按说明书的顺序，把要装的东西一小步一小步挪进去，看碰不碰"""
+    import collections; F={n:part(n) for n in MC.FIXED}; H={k:world(k,W) for k in W}; SC=screws('sf'); bad=[]; NP={k:solid(M[k],('void','plug')).transform(W[k][:3,:4]) for k in('main','front','inlet')}      # NP=还没插线的样子：装板子的时候线还没插
+    sc=lambda *n: [v for k,v in SC.items() if k.startswith(n)]
     def go(name,mov,fix,steps,allow=.05):
         v=[(s,round((mov.translate([0,float(s[0]),float(s[1])])^fix).volume(),2)) for s in steps]; mx=max(v,key=lambda q:q[1]); print(f'{name}: 最大干涉 {mx[1]} mm3 {mx[0] if mx[1]>allow else ""}'); bad.append(name) if mx[1]>allow else None
-    shell=U([F['bowl'],F['insert_front'],F['insert_rear']]); mid=U([F['midplate'],H['psb'],H['amp'],H['bk5'],H['ntcb']])
-    go('1 中层板（先装好分电板、功放）从碗口往下放',mid,shell,[(0,t) for t in np.arange(0,30.1,1.5)])
-    ct=U([F['charger_tray'],H['pd1'],H['c2'],H['c3'],H['hs1'],H['ntc']]); it=U([F['inlet_tray'],H['pdin']]); fx=U([shell,F['midplate'],H['psb']]); best=None
-    import collections                                                         # 托架在 (后退量, 高度) 平面里找一条全程不碰的路：先抬到位再推到位，反过来就是拆
-    fx=U([shell,F['midplate']])                                                  # 分电板在中层板上面，挡不到这条路
-    def way(m,sg):
+    shell=U([F['bowl'],F['insert_front'],F['insert_rear']]); PLG=U([H[k] for k in('main','front','inlet')]); MB=U([NP['main']]+[H[k] for k in ONMAIN]+[F['spacer_main']]+sc('主板')); mid=F['midplate']+MB
+    go('1 中层板（主板先在外面拧好）从碗口往下放',mid,shell,[(0,t) for t in np.arange(0,30.1,1.5)])
+    fb=U([NP['front'],F['spacer_front']]); ib=U([NP['inlet'],F['spacer_inlet']]); ct=U([F['charger_tray'],H['pd1'],H['hs1'],H['ntc']]); base=[shell,F['midplate'],MB]
+    def way(m,sg,fx):                                                           # 从碗底往上送、再往外推：在 (后退量, 高度) 平面里找一条全程不碰的路；反过来就是拆
         ok={}; free=lambda q,z: ok.setdefault((q,z),(m.translate([0,sg*float(q),float(z)])^fx).volume()<.06); Q=collections.deque([(0,0)]); pv={(0,0):None}
         while Q:
             s=Q.popleft()
@@ -71,12 +71,26 @@ def path():
             for n in((s[0]+1,s[1]),(s[0]-1,s[1]),(s[0],s[1]-1),(s[0]+1,s[1]-1),(s[0]-1,s[1]-1),(s[0],s[1]+1)):
                 if 0<=n[0]<=34 and n not in pv and free(*n): pv[n]=s; Q.append(n)
         return None
-    for nm,m,s in(('2 充电托架（带三块口板）从底下送进去再往外推',ct,1),('3 进线托架从底下送进去再往外推',it,-1)):
-        o=way(m,s); print(f'{nm}:',('装得进，全程不碰；从碗底看：'+' → '.join(f'离到位还差 {q} mm、高度差 {-z} mm' for q,z in [o[0],o[len(o)//3],o[2*len(o)//3],o[-1]])) if o else '★装不进'); bad.append(nm) if not o else None
-    hb=U([part('hub'),part('clamp_ring'),load('../build/hw/hw__轴承 6809ZZ.ply'),load('../build/hw/hw__2804 电机.ply')]); go('4 转轴+轴承+电机 从上放入',hb,F['midplate'],[(0,t) for t in np.arange(0,20.1,1)]); go('5 外压圈 从上套下',F['retainer'],U([F['midplate'],part('hub'),load('../build/hw/hw__轴承 6809ZZ.ply')]),[(0,t) for t in np.arange(0,12.1,1)])
-    up=U([shell,F['midplate'],F['bracket'],F['enc_tray'],F['charger_tray'],F['inlet_tray']]+[H[k] for k in('pd1','c2','c3','hs1','ntc','pdin','enc','psb')]+list({k:v for k,v in screws('sf').items() if not k.startswith(('底盖','驱动板','水面'))}.values())); cov=U([F['cover'],H['esp'],H['spk'],H['foc'],H['mic']]); go('6 底盖（带喇叭、主控、驱动、麦克风）从下往上合',cov,up,[(0,t) for t in np.arange(-30,.1,1.5)])
-    go('7 水面外圈 从上放',F['ring'],U([F['bowl'],F['midplate'],H['oled'],H['psb'],H['amp'],H['bk5']]),[(0,t) for t in np.arange(0,15.1,1)])
-    a=math.radians(MC.P['tilt']); body=U([part(k) for k in('deck','cradle','partition')]+[H['rbase'],H['ld'],H['fpcm']]+[v for k,v in screws('sr').items() if '雷达' in k]); v=[(round(float(t),1),round((part('dark').translate([0,math.cos(a)*t,math.sin(a)*t])^body).volume(),1)) for t in np.arange(0,45.1,1)]; print('8 月亮暗面 沿轴推入（卡扣处允许弹性）: 最大',max(x[1] for x in v),'mm3'); bad.append('暗面') if max(x[1] for x in v)>20 else None
-    body2=U([part(k) for k in('deck','cradle','partition')]+[H[f'led{i}'] for i in(1,2,3,4)]+[v for k,v in screws('sr').items() if '雷达' in k]); v=[(t,round((part('lit').translate([0,-float(t),0])^body2).volume(),2)) for t in np.r_[np.arange(0,4,.25),np.arange(4,46,2)]]; print('9 月亮亮面 从正面推入: 最大',max(x[1] for x in v),'mm3',[x for x in v if x[1]>.05][:5]); bad.append('亮面') if max(x[1] for x in v)>.05 else None
+    for nm,m,s in(('2 前插口板从碗底送进去再往外推',fb,1),('3 进线板从碗底送进去再往外推',ib,-1),('4 快充小板（装在托架里）从碗底送进去再往外推',ct,1)):
+        o=way(m,s,U(base)); print(f'{nm}:',('装得进，全程不碰；从碗底看：'+' → '.join(f'离到位还差 {q} mm、高度差 {-z} mm' for q,z in [o[0],o[len(o)//3],o[2*len(o)//3],o[-1]])) if o else '★装不进'); bad.append(nm) if not o else None; base.append(m)
+    base+=sc('前插口板','进线板','快充托架')+[PLG]                                   # 从这一步起线都插好了
+    hb=U([part('hub'),part('clamp_ring'),load('../build/hw/hw__轴承 6809ZZ.ply'),load('../build/hw/hw__2804 电机.ply')]); go('5 转轴+轴承+电机 从上放入',hb,U(base),[(0,t) for t in np.arange(0,20.1,1)]); go('6 外压圈 从上套下',F['retainer'],U([F['midplate'],part('hub'),load('../build/hw/hw__轴承 6809ZZ.ply')]),[(0,t) for t in np.arange(0,12.1,1)])
+    bk=U([F['bracket'],F['enc_tray'],H['enc']]); go('7 定子托+编码器 从碗底往上装',bk,U(base+[load('../build/hw/hw__轴承 6809ZZ.ply')]),[(0,t) for t in np.arange(-26,.1,1.5)])
+    up=U(base+[bk]+list({k:v for k,v in SC.items() if not k.startswith(('底盖M3','水面'))}.values())); go('8 底盖（带喇叭、麦克风）从下往上合',U([F['cover'],H['spk'],H['mic']]),up,[(0,t) for t in np.arange(-30,.1,1.5)])
+    go('9 水面外圈 从上放',F['ring'],U([F['bowl'],F['midplate'],H['oled'],MB]),[(0,t) for t in np.arange(0,15.1,1)])
+    a=math.radians(MC.P['tilt']); RS=[v for k,v in screws('sr').items() if '雷达' in k or '月亮板' in k]; body=U([part(k) for k in('deck','cradle','partition')]+[H['rbase'],H['ld'],H['moonb']]+RS); v=[(round(float(t),1),round((part('dark').translate([0,math.cos(a)*t,math.sin(a)*t])^body).volume(),1)) for t in np.arange(0,45.1,1)]; print('10 月亮暗面 沿轴推入（卡扣处允许弹性）: 最大',max(x[1] for x in v),'mm3'); bad.append('暗面') if max(x[1] for x in v)>20 else None
+    body2=U([part(k) for k in('deck','cradle','partition')]+[H[f'led{i}'] for i in(1,2,3,4)]+RS); v=[(t,round((part('lit').translate([0,-float(t),0])^body2).volume(),2)) for t in np.r_[np.arange(0,4,.25),np.arange(4,46,2)]]; print('11 月亮亮面 从正面推入: 最大',max(x[1] for x in v),'mm3',[x for x in v if x[1]>.05][:5]); bad.append('亮面') if max(x[1] for x in v)>.05 else None
+    # 插头：其它东西都装好了（只差底盖、月亮暗面），每个插头沿着板子的垂直方向直着拔 15 mm，看碰不碰；再看插头两侧有没有 8 mm 的空给手指
+    def plugs(ks,fix):
+        o=[]
+        for k in ks:
+            d=W[k][:3,2]; at={}
+            for n,(xyz,_) in M[k].pins.items(): at.setdefault(n.split('.')[0],[]).append(xyz[:2])
+            for p in [p for p in M[k].p if p[1]=='plug']:
+                f=lambda q: solid(type('T',(),{'p':[q]})(),()).transform(W[k][:3,:4]); c=p[2:]; r=min(at,key=lambda n: np.hypot(*(np.mean(at[n],0)-c[:2]))); v=max((f(p).translate((d*s).tolist())^fix).volume() for s in np.arange(1,16.))
+                s=[(f(('q','plug',c[0],c[1],c[2]+a,c[3]+b,c[4],c[6],c[6]+14,'')) ^ fix).volume() for a,b in((16,0),(0,16))]; o.append(r); print(f'   {r}: 直着拔 15 mm 最多碰 {v:.2f} mm3；手指空间里被占 {min(s):.0f} mm3'); bad.append('插头 '+r) if v>.12 or min(s)>45 else None
+        return o
+    allf=U(base+[bk,hb,F['retainer'],F['ring']]+[NP[k] for k in NP]+[H['oled'],H['pd1'],H['hs1']]+[v for k,v in SC.items() if not k.startswith('底盖M3')]); mb=solid(M['moonb'],('void','plug')).transform(W['moonb'][:3,:4]); allm=U([part(k) for k in('deck','cradle','partition','lit')]+[H['rbase'],H['ld'],mb]+RS)
+    print('12 插头直着插拔（底盖没合、月亮暗面没扣的时候）'); o=plugs(('main','front','inlet'),allf-PLG+U(list(NP.values())))+plugs(('moonb',),allm); print('   一共',len(o),'个插头')
     print('装配:','有问题 '+str(bad) if bad else '全部能装'); return not bad
 if __name__=='__main__': ok={'outer':outer,'sweep':sweep,'path':path,'static':static}[sys.argv[1]](); print(round(time.time()-t0,1),'s'); sys.exit(0 if ok else 1)

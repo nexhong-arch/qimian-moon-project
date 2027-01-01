@@ -1,0 +1,1 @@
+await openPcb(); out.seg=(await T(()=>eda.pcb_PrimitiveLine.getAll(),40000)||[]).map(p=>[p.primitiveId,p.net,p.layer,p.startX,p.startY,p.endX,p.endY,p.lineWidth]); out.via=(await T(()=>eda.pcb_PrimitiveVia.getAll(),40000)||[]).map(p=>[p.primitiveId,p.net,p.x,p.y,p.diameter]); return out;
